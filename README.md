@@ -2,14 +2,16 @@
 
 自用的 macOS 小工具，全部装在一个 app（`MacWidgets.app`）里。
 
-- `App/`：app 本体；新增菜单栏工具时在 `AppDelegate`、`MacWidgetsApp` 和 `SettingsView` 里各加一处，并用 `MenuBarExtra(isInserted:)`，否则图标被移除时整个 app 会退出
+- `App/`：app 本体；新增菜单栏工具时在 `AppDelegate`、`MacWidgetsApp` 和 `GeneralSettings` 里各加一处，并用 `MenuBarExtra(isInserted:)`，否则图标被移除时整个 app 会退出
 - `Widgets/`：桌面小组件（`WidgetExtension` target），新增时在 `MacWidgetsBundle` 里加一处
 - `Shared/`：不含界面的代码，app、桌面小组件和测试共用
 - `Tests/`：单元测试
 
 ## 设置
 
-app 平时在后台运行，只有设置窗口打开时才显示 Dock 图标、出现在 ⌘Tab 里。用 Spotlight 打开 MacWidgets 就会显示设置窗口，可以开关菜单栏项目、调整选项、设置开机启动或退出 app；开机自动启动时不弹出。
+app 平时在后台运行，只有设置窗口打开时才显示 Dock 图标、出现在 ⌘Tab 里。用 Spotlight 打开 MacWidgets 就会显示设置窗口；开机自动启动时不弹出。
+
+「通用」页管理菜单栏项目、开机启动和退出，每个工具另有一页；点桌面小组件会打开它自己的那一页。新增工具时，在 `App/Settings/SettingsPage.swift` 加一项，再在 `AppDelegate` 的 `settings(for:)` 里给出页面内容。
 
 ## 工具
 

@@ -5,11 +5,16 @@ struct TranslateSettings: View {
     let store: TranslateStore
 
     var body: some View {
-        Section("翻译") {
+        Section {
             LanguagePackRow(store: store)
             DictionaryRow()
+        } footer: {
+            if !store.isShown {
+                Text("翻译没有显示在菜单栏里，可以在「通用」里打开。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
-        .disabled(!store.isShown)
     }
 }
 
