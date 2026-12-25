@@ -113,7 +113,7 @@ private struct MarketDial: View {
     }
 }
 
-/// A strip light: pure colour to a crisp edge, with a white-hot middle and a tight halo when lit.
+/// A strip light that glows evenly across its whole width. The lit one is brighter, with a wider halo.
 private struct NeonTube: View {
     let color: Color
     let isLit: Bool
@@ -122,16 +122,10 @@ private struct NeonTube: View {
 
     var body: some View {
         ZStack {
-            if isLit {
-                path().stroke(color, lineWidth: width).blur(radius: 3.5).opacity(0.8)
-                path().stroke(color, lineWidth: width)
-                path().stroke(color.mix(with: .white, by: 0.55), lineWidth: width * 0.5).blur(radius: 1.5)
-                path().stroke(.white, lineWidth: width * 0.2).blur(radius: 0.5)
-            } else {
-                path().stroke(color.opacity(0.65), lineWidth: width)
-                path().stroke(color.mix(with: .white, by: 0.25), lineWidth: width * 0.2).blur(radius: 0.5)
-            }
+            path().stroke(color, lineWidth: width).blur(radius: isLit ? 5 : 2.5)
+            path().stroke(isLit ? color.mix(with: .white, by: 0.1) : color, lineWidth: width)
         }
+        .opacity(isLit ? 1 : 0.62)
     }
 }
 
