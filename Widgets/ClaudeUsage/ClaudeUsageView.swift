@@ -12,8 +12,8 @@ struct ClaudeUsageView: View {
         VStack(spacing: 14) {
             header
             HStack(alignment: .top, spacing: 0) {
-                column(["当前会话"], report?.snapshot?.fiveHour)
-                column(["每周", "所有模型"], report?.snapshot?.weekly)
+                column("当前会话", report?.snapshot?.fiveHour)
+                column("每周", report?.snapshot?.weekly)
             }
             Spacer(minLength: 0)
         }
@@ -55,11 +55,11 @@ struct ClaudeUsageView: View {
         .frame(height: 18)
     }
 
-    private func column(_ title: [String], _ window: UsageSnapshot.Window?) -> some View {
+    private func column(_ title: String, _ window: UsageSnapshot.Window?) -> some View {
         VStack(spacing: 5) {
             UsageRing(percent: window?.percentUsed(at: date))
             VStack(spacing: 2.5) {
-                ForEach(title, id: \.self) { Text($0) }
+                Text(title)
                 if let resets = window?.resets { Text(UsageText.reset(resets, at: date)) }
             }
             .font(.system(size: 10))
