@@ -7,6 +7,7 @@ struct TranslateSettings: View {
     var body: some View {
         Section("翻译") {
             LanguagePackRow(store: store)
+            DictionaryRow()
         }
         .disabled(!store.isShown)
     }
@@ -69,5 +70,32 @@ private struct LanguagePackRow: View {
         let old = status
         status = await LanguageAvailability().status(from: pair.source.locale, to: pair.target.locale)
         if status == .installed, old != nil, old != .installed { store.translateSoon() }
+    }
+}
+
+private struct DictionaryRow: View {
+    @State private var isInstalled: Bool?
+
+    var body: some View {
+        LabeledContent {
+            switch isInstalled {
+            case true?: Text("已下载")
+            case false?: Button("打开「词典」…", action: openDictionary)
+            case nil: ProgressView().controlSize(.small)
+            }
+        } label: {
+            Text("英汉词典")
+            Text("翻译词和短语时，在译文下面显示义项、例句和同义词。在「词典」app 的设置里勾选「牛津英汉汉英词典」就会下载。")
+        }
+        .task { await update() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await update() }
+        }
+    }
+
+    private func update() async { isInstalled = await SystemDictionary.shared.isInstalled }
+
+    private func openDictionary() {
+        NSWorkspace.shared.open(URL(filePath: "/System/Applications/Dictionary.app"))
     }
 }

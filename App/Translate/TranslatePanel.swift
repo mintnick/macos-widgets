@@ -52,6 +52,11 @@ struct TranslatePanel: View {
                 .padding(.horizontal, 5)
             }
             .frame(height: Self.textHeight)
+
+            if !store.dictionary.isEmpty {
+                Divider()
+                DictionaryView(result: store.dictionary)
+            }
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)

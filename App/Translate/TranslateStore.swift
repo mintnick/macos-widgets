@@ -29,6 +29,7 @@ final class TranslateStore {
     }
 
     private(set) var output = ""
+    private(set) var dictionary = DictionaryResult()
     private(set) var problem: Problem?
     private(set) var isTranslating = false
     /// The languages of the current text, with the automatic choices filled in.
@@ -68,6 +69,7 @@ final class TranslateStore {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, let source = chosenSource ?? TranslationLanguage.detect(text) else {
             output = text
+            dictionary = DictionaryResult()
             languages = nil
             isTranslating = false
             return
@@ -81,6 +83,9 @@ final class TranslateStore {
                 try await Task.sleep(for: .milliseconds(300))
                 // Unfinished pinyin isn't text yet.
                 while Self.isComposing { try await Task.sleep(for: .milliseconds(200)) }
+                let found = await SystemDictionary.shared.lookUp(text, from: pair.source, to: pair.target)
+                try Task.checkCancellation()
+                dictionary = found
                 let result = try await translate(text, pair)
                 try Task.checkCancellation()
                 output = result
