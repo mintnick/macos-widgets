@@ -2,7 +2,7 @@
 
 自用的 macOS 小工具，都放在 `MacWidgets.xcodeproj` 里，每个 app 一个 target。
 
-- `ClaudeUsage/`：菜单栏显示 Claude 订阅用量，格式为 `5 小时% · 每周%`，每 5 分钟刷新
+- `ClaudeUsage/`：菜单栏显示 Claude 订阅用量，格式为 `5 小时% · 每周%`，每 5 分钟刷新；低于 50% 绿色，50–79% 橙色，80% 起红色
 - `Shared/`：各 app 和 widget 共用的代码
 
 ## ClaudeUsage 的数据来源

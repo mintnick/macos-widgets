@@ -8,7 +8,8 @@ struct ClaudeUsageApp: App {
         MenuBarExtra {
             UsagePanel(store: store)
         } label: {
-            Text(store.menuBarTitle).monospacedDigit()
+            let title = MenuBarTitle(snapshot: store.snapshot, isOutdated: store.errorMessage != nil)
+            Image(nsImage: title.image).accessibilityLabel(title.text.string)
         }
         .menuBarExtraStyle(.window)
     }
