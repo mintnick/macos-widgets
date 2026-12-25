@@ -1,10 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// Owns each tool's state and the settings window.
+/// Owns the settings window, and the state of any menu bar tools.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let claudeUsage = UsageStore()
     private var settingsWindow: NSWindow?
 
     /// Opening the app shows the settings; starting at login stays quiet.
@@ -16,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// The app has no Dock icon, so opening it again (Spotlight, Finder) is how to get back to
-    /// the settings when every menu bar item is hidden.
+    /// the settings.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         showSettings()
         return false
@@ -29,7 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func showSettings() {
         if settingsWindow?.isVisible != true {
             let window = NSWindow(
-                contentViewController: NSHostingController(rootView: SettingsView(claudeUsage: claudeUsage)))
+                contentViewController: NSHostingController(rootView: SettingsView()))
             window.title = "MacWidgets 设置"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
