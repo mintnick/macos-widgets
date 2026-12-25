@@ -9,16 +9,16 @@ struct ClaudeUsageView: View {
     let report: UsageReport?
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 0) {
             header
+            Spacer(minLength: 0)
             HStack(alignment: .top, spacing: 0) {
                 column("当前会话", report?.snapshot?.fiveHour)
+                Spacer(minLength: 0)
                 column("每周", report?.snapshot?.weekly)
             }
-            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 16)
+        .padding(16)
     }
 
     private var header: some View {
@@ -41,7 +41,7 @@ struct ClaudeUsageView: View {
             }
             Button(intent: RefreshUsageIntent()) {
                 Image(systemName: "arrow.clockwise")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                     // A larger target than the icon, without moving anything.
                     .padding(8)
@@ -56,17 +56,20 @@ struct ClaudeUsageView: View {
     }
 
     private func column(_ title: String, _ window: UsageSnapshot.Window?) -> some View {
-        VStack(spacing: 5) {
+        VStack(spacing: 8) {
             UsageRing(percent: window?.percentUsed(at: date))
-            VStack(spacing: 2.5) {
-                Text(title)
-                if let resets = window?.resets { Text(UsageText.reset(resets, at: date)) }
+            VStack(spacing: 2) {
+                Text(title).foregroundStyle(.primary)
+                // Keeps its line when empty, so the rings don't move.
+                Text(window?.resets.map { UsageText.reset($0, at: date) } ?? " ")
             }
-            .font(.system(size: 10))
+            .font(.system(size: 11))
             .foregroundStyle(.secondary)
             .lineLimit(1)
+            .fixedSize()
         }
-        .frame(maxWidth: .infinity)
+        // As wide as the ring, so the rings line up with both ends of the header.
+        .frame(width: UsageRing.size)
         .accessibilityElement(children: .combine)
     }
 }
@@ -82,26 +85,28 @@ struct ClaudeUsageBackground: View {
 private struct UsageRing: View {
     let percent: Int?
 
+    static let size = 58.0
+    private let lineWidth = 5.5
     private static let blue = Color(red: 0.24, green: 0.48, blue: 0.86)
 
     var body: some View {
         ZStack {
-            Circle().stroke(.primary.opacity(0.2), lineWidth: 4)
+            Circle().stroke(.primary.opacity(0.2), lineWidth: lineWidth)
             if let percent, percent > 0 {
                 Circle()
                     .trim(from: 0, to: Double(min(percent, 100)) / 100)
-                    .stroke(Self.blue, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .stroke(Self.blue, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .widgetAccentable()
             }
             Text(percent.map { "\($0)%" } ?? "–%")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .monospacedDigit()
                 // Dims while the refresh button is working.
                 .invalidatableContent()
         }
-        .padding(2)
-        .frame(width: 48, height: 48)
+        .padding(lineWidth / 2)
+        .frame(width: Self.size, height: Self.size)
     }
 }
 
