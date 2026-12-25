@@ -8,7 +8,7 @@ struct USMarketWidget: Widget {
                 .containerBackground(USMarketView.background, for: .widget)
         }
         .configurationDisplayName("美股时钟")
-        .description("美股当前时段和剩余时间，按纽约时间显示。")
+        .description("离下一次开盘或收盘还有多久，以及当天的交易进度。")
         .supportedFamilies([.systemSmall])
         .contentMarginsDisabled()
     }

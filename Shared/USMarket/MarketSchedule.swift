@@ -71,6 +71,43 @@ struct MarketSchedule: Sendable {
         return current ?? Period(session: .closed, start: date, end: date)
     }
 
+    enum Milestone: Equatable, Sendable {
+        case opens(MarketSession), closes(MarketSession)
+    }
+
+    /// What happens when `period` ends. Before the market opens, the opening matters more than
+    /// the end of pre-market trading.
+    func milestone(ending period: Period) -> Milestone {
+        switch period.session {
+        case .closed, .preMarket: .opens(self.period(at: period.end).session)
+        case .overnight, .regular, .afterHours: .closes(period.session)
+        }
+    }
+
+    /// The trading day `date` falls on. It starts with the overnight session the evening before.
+    func tradingDay(at date: Date) -> MarketDay? {
+        let today = MarketDay(containing: date)
+        let tomorrow = today.adding(days: 1)
+        if date >= today.at(minute: 21 * 60), calendar.isTradingDay(tomorrow) { return tomorrow }
+        return calendar.isTradingDay(today) ? today : nil
+    }
+
+    func nextTradingDay(after date: Date) -> MarketDay? {
+        let today = MarketDay(containing: date)
+        return (1...14).lazy.map { today.adding(days: $0) }.first(where: calendar.isTradingDay)
+    }
+
+    /// The four sessions of a trading day, from the evening before until after-hours trading ends.
+    func sessions(of day: MarketDay) -> [Period] {
+        segments(on: day).prefix { $0.session != .closed }.map { segment in
+            Period(
+                session: segment.session,
+                start: segment.session == .overnight
+                    ? day.adding(days: -1).at(minute: 21 * 60) : day.at(minute: segment.minutes.lowerBound),
+                end: day.at(minute: segment.minutes.upperBound))
+        }
+    }
+
     /// `date`, then the start of every minute until `end`. Sessions change on the minute.
     func redraws(from date: Date, until end: Date) -> [Date] {
         let nextMinute = ((date.timeIntervalSinceReferenceDate / 60).rounded(.down) + 1) * 60

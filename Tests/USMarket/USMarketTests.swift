@@ -91,6 +91,38 @@ struct USMarketTests {
         #expect(try left("2026-12-15T16:00:00-05:00") == 240)
     }
 
+    @Test func namesTheNextMilestone() throws {
+        func next(_ iso: String) throws -> MarketSchedule.Milestone {
+            schedule.milestone(ending: schedule.period(at: try date(iso)))
+        }
+        #expect(try next("2026-12-15T03:00:00-05:00") == .closes(.overnight))
+        #expect(try next("2026-12-15T05:00:00-05:00") == .opens(.regular))
+        #expect(try next("2026-12-15T10:00:00-05:00") == .closes(.regular))
+        #expect(try next("2026-12-15T17:00:00-05:00") == .closes(.afterHours))
+        #expect(try next("2026-12-15T20:30:00-05:00") == .opens(.overnight))
+        #expect(try next("2026-12-25T12:00:00-05:00") == .opens(.overnight))
+    }
+
+    @Test func tradingDayStartsTheEveningBefore() throws {
+        #expect(schedule.tradingDay(at: try date("2026-12-15T20:59:00-05:00")) == MarketDay(2026, 12, 15))
+        #expect(schedule.tradingDay(at: try date("2026-12-15T21:00:00-05:00")) == MarketDay(2026, 12, 16))
+        #expect(schedule.tradingDay(at: try date("2026-12-24T22:00:00-05:00")) == MarketDay(2026, 12, 24))
+        #expect(schedule.tradingDay(at: try date("2026-12-25T12:00:00-05:00")) == nil)
+        #expect(schedule.tradingDay(at: try date("2026-12-27T20:59:00-05:00")) == nil)
+        #expect(schedule.tradingDay(at: try date("2026-12-27T21:00:00-05:00")) == MarketDay(2026, 12, 28))
+        #expect(schedule.nextTradingDay(after: try date("2026-12-25T12:00:00-05:00")) == MarketDay(2026, 12, 28))
+    }
+
+    @Test func tradingDayHasFourSessionsWithoutGaps() throws {
+        for day in [MarketDay(2026, 12, 15), MarketDay(2026, 12, 24), MarketDay(2027, 3, 15)] {
+            let sessions = schedule.sessions(of: day)
+            #expect(sessions.map(\.session) == [.overnight, .preMarket, .regular, .afterHours])
+            #expect(zip(sessions, sessions.dropFirst()).allSatisfy { $0.end == $1.start })
+        }
+        let first = try #require(schedule.sessions(of: MarketDay(2026, 12, 15)).first)
+        #expect(first.start == (try date("2026-12-14T21:00:00-05:00")))
+    }
+
     @Test func readsPublishedPage() throws {
         let names = ["January 1", "January 18", "February 15", "March 26", "May 31", "June 18", "July 5", "September 6", "November 25"]
         let rows = names.map { "<tr><th>Holiday</th><td><p>Friday, <span>\($0)</span><sup>3</sup></p></td></tr>" }.joined()

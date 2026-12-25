@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A 24-hour neon dial in New York time, noon at the top, with the countdown below.
+/// How long until the market next opens or closes, above a bar of the current trading day.
 /// Always dark, whatever the system appearance.
 struct USMarketView: View {
     static let background = LinearGradient(
@@ -11,183 +11,110 @@ struct USMarketView: View {
     let schedule: MarketSchedule
 
     var body: some View {
-        let day = MarketDay(containing: date)
         let period = schedule.period(at: date)
-        let time = MarketDay.newYork.dateComponents([.hour, .minute], from: date)
-        let neon = period.session.neon
 
-        VStack(spacing: 7) {
-            MarketDial(
-                segments: schedule.segments(on: day),
-                current: period.session,
-                minute: (time.hour ?? 0) * 60 + (time.minute ?? 0))
-                .aspectRatio(1, contentMode: .fit)
-            HStack(spacing: 6) {
-                Text(period.session.name)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(neon.mix(with: .white, by: 0.25))
-                    .glow(neon)
-                countdown(minutes: period.minutesLeft(at: date))
-                    .foregroundStyle(neon.mix(with: .white, by: 0.8))
-                    .glow(neon)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("美股").foregroundStyle(.white.opacity(0.55))
+                Spacer()
+                Text(period.session.name).foregroundStyle(period.session.textColor)
             }
-            .lineLimit(1)
-            .padding(.horizontal, 6)
+            .font(.system(size: 12, weight: .semibold, design: .rounded))
+
+            Spacer(minLength: 0)
+            countdown(minutes: period.minutesLeft(at: date))
+                .foregroundStyle(.white)
+                .minimumScaleFactor(0.7)
+            milestone(schedule.milestone(ending: period))
+                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .padding(.top, 2)
+            Spacer(minLength: 0)
+
+            if let day = schedule.tradingDay(at: date) {
+                TradingDayBar(sessions: schedule.sessions(of: day), date: date)
+            } else if let day = schedule.nextTradingDay(after: date) {
+                TradingDayBar(sessions: schedule.sessions(of: day), date: nil)
+            }
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 10)
-        .padding(.bottom, 9)
+        .lineLimit(1)
+        .padding(14)
         .environment(\.colorScheme, .dark)
     }
 
-    /// "6时30分", with units so it can't be read as a time of day.
+    /// "1天5小时43分后", without the parts that are zero.
     private func countdown(minutes: Int) -> Text {
-        func number(_ value: Int) -> Text {
-            Text("\(value)").font(.system(size: 19, weight: .medium, design: .rounded)).monospacedDigit()
+        let parts = [
+            (minutes / 1440, "天"), (minutes % 1440 / 60, "小时"), (minutes % 60, minutes < 60 ? "分钟" : "分"),
+        ].filter { $0.0 > 0 }
+        let duration = parts.reduce(Text(verbatim: "")) { text, part in
+            let number = Text(verbatim: "\(part.0)")
+                .font(.system(size: 25, weight: .semibold, design: .rounded)).monospacedDigit()
+            return Text("\(text)\(number)\(unit(part.1))")
         }
-        func unit(_ name: String) -> Text {
-            Text(name).font(.system(size: 12, weight: .medium, design: .rounded))
+        return Text("\(duration)\(unit("后"))")
+    }
+
+    private func unit(_ name: String) -> Text {
+        Text(verbatim: name).font(.system(size: 13, weight: .medium, design: .rounded))
+    }
+
+    private func milestone(_ milestone: MarketSchedule.Milestone) -> Text {
+        func name(_ session: MarketSession) -> Text {
+            Text(verbatim: session.name).foregroundStyle(session.textColor)
         }
-        let rest = Text("\(number(minutes % 60))\(unit(" 分"))")
-        return minutes < 60 ? rest : Text("\(number(minutes / 60))\(unit(" 时 "))\(rest)")
+        return switch milestone {
+        case .opens(let session): Text("开始\(name(session))")
+        case .closes(let session): Text("\(name(session))收盘")
+        }
     }
 }
 
-private struct MarketDial: View {
-    let segments: [MarketSchedule.Segment]
-    let current: MarketSession
-    let minute: Int
+/// The sessions of one trading day, each as wide as it is long. Grey when `date` is nil.
+private struct TradingDayBar: View {
+    let sessions: [MarketSchedule.Period]
+    let date: Date?
 
-    private static let ringWidth = 14.0
-    private static let cornerRadius = 3.5
+    private static let height = 8.0
+    private static let gap = 2.0
 
     var body: some View {
         GeometryReader { proxy in
-            let radius = min(proxy.size.width, proxy.size.height) / 2
-            let center = CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2)
-            let ring = radius - Self.ringWidth / 2
-
-            ZStack {
-                // All the light first, then the tubes, so no halo falls across a neighbour.
-                ForEach(segments, id: \.minutes.lowerBound) { segment in
-                    NeonHalo(
-                        shape: tube(segment.minutes, center: center, radius: ring), color: segment.session.neon,
-                        isLit: isLit(segment))
+            let width = proxy.size.width
+            ZStack(alignment: .topLeading) {
+                ForEach(sessions, id: \.start) { session in
+                    let start = fraction(session.start) * width
+                    let length = fraction(session.end) * width - start
+                    let isCurrent = date.map { session.start <= $0 && $0 < session.end } ?? false
+                    VStack(spacing: 5) {
+                        RoundedRectangle(cornerRadius: 2.5)
+                            .fill(date == nil ? Color.white.opacity(0.18) : session.session.neon.opacity(isCurrent ? 1 : 0.4))
+                            .frame(width: max(0, length - Self.gap), height: Self.height)
+                            .shadow(color: session.session.neon.opacity(isCurrent ? 0.6 : 0), radius: 4)
+                        Text(session.session.name)
+                            .font(.system(size: 10, weight: isCurrent ? .bold : .medium, design: .rounded))
+                            .foregroundStyle(isCurrent ? session.session.textColor : .white.opacity(date == nil ? 0.3 : 0.5))
+                            .fixedSize()
+                    }
+                    .frame(width: length)
+                    .offset(x: start)
                 }
-                ForEach(segments, id: \.minutes.lowerBound) { segment in
-                    NeonTube(
-                        shape: tube(segment.minutes, center: center, radius: ring), color: segment.session.neon,
-                        isLit: isLit(segment))
+                if let date {
+                    Capsule()
+                        .fill(.white)
+                        .frame(width: 3, height: Self.height + 6)
+                        .shadow(color: .black.opacity(0.8), radius: 1.5)
+                        .offset(x: fraction(date) * (width - 3), y: -3)
                 }
-                ForEach(labelledMinutes, id: \.self) { minute in
-                    Text(minute % 60 == 0 ? "\(minute / 60)" : "\(minute / 60):\(minute % 60)")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.92))
-                        // "9:30" is wider, so it sits further in.
-                        .position(point(
-                            from: center, radius: radius - Self.ringWidth - (minute % 60 == 0 ? 10 : 15),
-                            at: angle(minute)))
-                }
-                hand(center: center, radius: radius)
             }
         }
+        .frame(height: 26)
     }
 
-    /// By session, not time: overnight is in two parts, either side of midnight.
-    private func isLit(_ segment: MarketSchedule.Segment) -> Bool {
-        segment.session == current
-    }
-
-    private func hand(center: CGPoint, radius: Double) -> some View {
-        ZStack {
-            Path { path in
-                path.move(to: center)
-                path.addLine(to: point(from: center, radius: radius - 3, at: angle(minute)))
-            }
-            .stroke(.white, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-            Circle()
-                .fill(.white)
-                .frame(width: 7, height: 7)
-                .position(center)
-        }
-        // A dark edge keeps the hand readable over a lit tube.
-        .shadow(color: .black.opacity(0.7), radius: 1)
-        .glow(current.neon)
-    }
-
-    /// When each session starts, or plain hours on a day with too few to tell the time by.
-    private var labelledMinutes: [Int] {
-        let starts = segments.map(\.minutes.lowerBound).filter { $0 > 0 }
-        // The evening break is too short for two labels; the overnight start after it matters more.
-        let spaced = starts.filter { start in !starts.contains { $0 > start && $0 - start < 90 } }
-        return spaced.count > 1 ? spaced : [0, 6, 12, 18].map { $0 * 60 }
-    }
-
-    /// A ring segment with rounded corners: a smaller one, grown by an outline with round joins.
-    private func tube(_ minutes: Range<Int>, center: CGPoint, radius: Double) -> Path {
-        let inset = Angle.degrees(1.6) + .radians(Self.cornerRadius / radius)
-        let core = Path { path in
-            path.addArc(
-                center: center, radius: radius,
-                startAngle: angle(minutes.lowerBound) + inset, endAngle: angle(minutes.upperBound) - inset,
-                clockwise: false)
-        }
-        .strokedPath(StrokeStyle(lineWidth: Self.ringWidth - Self.cornerRadius * 2))
-        return core.union(core.strokedPath(StrokeStyle(lineWidth: Self.cornerRadius * 2, lineJoin: .round)))
-    }
-
-    /// Clockwise from 0° at the right; noon is at the top.
-    private func angle(_ minute: Int) -> Angle {
-        .degrees(Double(minute) / 1440 * 360 + 90)
-    }
-
-    private func point(from center: CGPoint, radius: Double, at angle: Angle) -> CGPoint {
-        CGPoint(x: center.x + radius * cos(angle.radians), y: center.y + radius * sin(angle.radians))
-    }
-}
-
-/// Light scattering from a tube into the dark: strong close by, wide and faint further out.
-private struct NeonHalo: View {
-    let shape: Path
-    let color: Color
-    let isLit: Bool
-
-    var body: some View {
-        ZStack {
-            if isLit {
-                shape.fill(color).blur(radius: 16).opacity(0.5)
-                shape.fill(color).blur(radius: 8).opacity(0.45)
-                shape.fill(color).blur(radius: 3.5).opacity(0.55)
-            } else {
-                shape.fill(color).blur(radius: 6).opacity(0.35)
-            }
-        }
-        .blendMode(.plusLighter)
-    }
-}
-
-/// The tube itself, one even band, slightly paler towards the middle. The highlight is the shape
-/// blurred inside its own outline, so it has no edge.
-private struct NeonTube: View {
-    let shape: Path
-    let color: Color
-    let isLit: Bool
-
-    var body: some View {
-        ZStack {
-            shape.fill(color.mix(with: .black, by: isLit ? 0.08 : 0.26))
-            shape.fill(.white)
-                .blur(radius: 6)
-                .opacity(isLit ? 0.22 : 0.06)
-                .mask { shape }
-        }
-    }
-}
-
-private extension View {
-    func glow(_ color: Color) -> some View {
-        shadow(color: color.opacity(0.5), radius: 2.5).shadow(color: color.opacity(0.3), radius: 8)
+    /// How far through the trading day a moment is. Stays at the end once trading is over.
+    private func fraction(_ moment: Date) -> Double {
+        guard let start = sessions.first?.start, let end = sessions.last?.end else { return 0 }
+        return min(1, max(0, moment.timeIntervalSince(start) / end.timeIntervalSince(start)))
     }
 }
 
@@ -211,4 +138,7 @@ private extension MarketSession {
         case .closed: Color(red: 0.42, green: 0.52, blue: 0.72)
         }
     }
+
+    /// Paler, so the darker colours stay readable as text.
+    var textColor: Color { neon.mix(with: .white, by: 0.3) }
 }
