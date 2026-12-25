@@ -26,6 +26,8 @@ app 在后台运行，不显示 Dock 图标。点菜单栏面板里的「设置�
 
 要增加城市，改 `Shared/WorldClock/City.swift`。小组件的选项只用文本等基本类型：app 没有开发者团队签名，`AppEnum` 选项会读取失败并退回默认值。
 
+改了小组件的选项、默认值或名称后，把 `CURRENT_PROJECT_VERSION` 加 1 再安装，否则系统会继续用缓存的旧默认值。
+
 ## 构建
 
 ```bash
