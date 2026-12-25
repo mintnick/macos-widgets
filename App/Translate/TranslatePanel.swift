@@ -4,9 +4,9 @@ struct TranslatePanel: View {
     @Bindable var store: TranslateStore
     let showSettings: () -> Void
 
-    private static let textFont = Font.system(size: 16)
+    private static let textFont = Font.system(size: 18)
     /// Two lines; longer text scrolls.
-    private static let textHeight: CGFloat = 44
+    private static let textHeight: CGFloat = 50
 
     @FocusState private var isInputFocused: Bool
 
