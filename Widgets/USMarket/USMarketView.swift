@@ -50,8 +50,8 @@ private struct MarketDial: View {
     let current: MarketSession
     let minute: Int
 
-    private static let ringWidth = 17.0
-    private static let cornerRadius = 4.0
+    private static let ringWidth = 14.0
+    private static let cornerRadius = 3.5
 
     var body: some View {
         GeometryReader { proxy in
