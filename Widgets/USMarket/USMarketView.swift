@@ -59,11 +59,16 @@ private struct MarketDial: View {
             let ring = radius - Self.ringWidth / 2
 
             ZStack {
+                // All the light first, then the tubes, so no halo falls across a neighbour.
                 ForEach(segments, id: \.minutes.lowerBound) { segment in
-                    // By session, not time: overnight is in two parts, either side of midnight.
-                    NeonTube(color: segment.session.neon, isLit: segment.session == current, width: Self.ringWidth) {
-                        arc(segment.minutes, center: center, radius: ring)
-                    }
+                    NeonHalo(
+                        path: arc(segment.minutes, center: center, radius: ring), color: segment.session.neon,
+                        isLit: isLit(segment), width: Self.ringWidth)
+                }
+                ForEach(segments, id: \.minutes.lowerBound) { segment in
+                    NeonTube(
+                        path: arc(segment.minutes, center: center, radius: ring), color: segment.session.neon,
+                        isLit: isLit(segment), width: Self.ringWidth)
                 }
                 ForEach([0, 6, 12, 18], id: \.self) { hour in
                     Text("\(hour)")
@@ -74,6 +79,11 @@ private struct MarketDial: View {
                 hand(center: center, radius: radius)
             }
         }
+    }
+
+    /// By session, not time: overnight is in two parts, either side of midnight.
+    private func isLit(_ segment: MarketSchedule.Segment) -> Bool {
+        segment.session == current
     }
 
     private func hand(center: CGPoint, radius: Double) -> some View {
@@ -113,25 +123,49 @@ private struct MarketDial: View {
     }
 }
 
-/// A strip light that glows evenly across its whole width. The lit one is brighter, with a wider halo.
-private struct NeonTube: View {
+/// Light scattering from a tube into the dark: strong close by, wide and faint further out.
+private struct NeonHalo: View {
+    let path: Path
     let color: Color
     let isLit: Bool
     let width: Double
-    let path: () -> Path
 
     var body: some View {
         ZStack {
-            path().stroke(color, lineWidth: width).blur(radius: isLit ? 5 : 2.5)
-            path().stroke(isLit ? color.mix(with: .white, by: 0.1) : color, lineWidth: width)
+            if isLit {
+                path.stroke(color, lineWidth: width * 1.5).blur(radius: 18).opacity(0.45)
+                path.stroke(color, lineWidth: width * 1.2).blur(radius: 9).opacity(0.5)
+                path.stroke(color, lineWidth: width).blur(radius: 3.5).opacity(0.7)
+            } else {
+                path.stroke(color, lineWidth: width).blur(radius: 6).opacity(0.45)
+            }
         }
-        .opacity(isLit ? 1 : 0.62)
+        .blendMode(.plusLighter)
+    }
+}
+
+/// The tube itself, one even band. Overexposed, above all when lit: paler towards the middle, with the
+/// white blurred wide enough to leave no edge inside.
+private struct NeonTube: View {
+    let path: Path
+    let color: Color
+    let isLit: Bool
+    let width: Double
+
+    var body: some View {
+        ZStack {
+            path.stroke(isLit ? color : color.mix(with: .black, by: 0.22), lineWidth: width)
+            path.stroke(.white, lineWidth: width * 0.6)
+                .blur(radius: 5)
+                .opacity(isLit ? 0.4 : 0.1)
+                .mask { path.stroke(lineWidth: width) }
+        }
     }
 }
 
 private extension View {
     func glow(_ color: Color) -> some View {
-        shadow(color: color.opacity(0.8), radius: 2.5)
+        shadow(color: color.opacity(0.65), radius: 2.5).shadow(color: color.opacity(0.35), radius: 8)
     }
 }
 
