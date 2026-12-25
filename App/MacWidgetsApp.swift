@@ -7,9 +7,7 @@ struct MacWidgetsApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
-        // An app needs at least one scene. The real settings window belongs to `AppDelegate`,
-        // which also shows it when the app is opened.
-        Settings { EmptyView() }
+        TranslateMenu(store: delegate.translate, showSettings: delegate.showSettings)
             .commands {
                 CommandGroup(replacing: .appSettings) {
                     Button("设置…", action: delegate.showSettings).keyboardShortcut(",")

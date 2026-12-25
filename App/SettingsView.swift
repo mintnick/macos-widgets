@@ -1,8 +1,16 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Bindable var translate: TranslateStore
+
     var body: some View {
         Form {
+            Section("菜单栏项目") {
+                Toggle("翻译", isOn: $translate.isShown)
+            }
+
+            TranslateSettings(store: translate)
+
             Section("通用") {
                 LaunchAtLoginToggle()
                 LabeledContent("MacWidgets 正在后台运行") {
@@ -11,7 +19,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 420)
+        .frame(width: 460)
         .fixedSize(horizontal: false, vertical: true)
     }
 }

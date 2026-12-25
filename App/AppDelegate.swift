@@ -1,9 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// Owns the settings window, and the state of any menu bar tools.
+/// Owns the settings window and the state of the menu bar tools.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    let translate = TranslateStore()
     private var settingsWindow: NSWindow?
 
     /// Opening the app shows the settings; starting at login stays quiet.
@@ -28,7 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func showSettings() {
         if settingsWindow?.isVisible != true {
             let window = NSWindow(
-                contentViewController: NSHostingController(rootView: SettingsView()))
+                contentViewController: NSHostingController(rootView: SettingsView(translate: translate)))
             window.title = "MacWidgets 设置"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
