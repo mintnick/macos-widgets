@@ -64,12 +64,16 @@ struct UsageTests {
         }
     }
 
-    @Test(arguments: [
-        (0, "已重置"), (90, "2 分钟后"), (2 * 3600 + 600, "2 小时后"), (6 * 24 * 3600, "星期四"),
-    ])
-    func wordsReset(seconds: Int, text: String) {
-        let date = Self.now.addingTimeInterval(Double(seconds))
-        #expect(UsageText.reset(date, at: Self.now, timeZone: TimeZone(identifier: "Pacific/Auckland")!) == text)
+    @Test func wordsReset() {
+        func text(minutes: Double) -> String {
+            UsageText.reset(Self.now.addingTimeInterval(minutes * 60), at: Self.now)
+        }
+        #expect(text(minutes: 0) == "已重置")
+        #expect(text(minutes: 1.5) == "2 分钟后")
+        #expect(text(minutes: 130) == "2 小时后")
+        #expect(text(minutes: 23 * 60) == "23 小时后")
+        #expect(text(minutes: 24 * 60) == "1 天后")
+        #expect(text(minutes: 145 * 60) == "6 天后")
     }
 
     @Test func percentageEndsAtReset() {

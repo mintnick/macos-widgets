@@ -2,18 +2,14 @@ import Foundation
 
 /// The wording on the widget.
 enum UsageText {
-    /// "2 小时后" within a day, otherwise the weekday.
-    static func reset(_ date: Date, at now: Date, timeZone: TimeZone = .current) -> String {
+    /// "6 天后", or "2 小时后" within a day. Days and hours are rounded to the nearest.
+    static func reset(_ date: Date, at now: Date) -> String {
         let minutes = Int((date.timeIntervalSince(now) / 60).rounded(.up))
-        switch minutes {
-        case ..<1: return "已重置"
-        case ..<60: return "\(minutes) 分钟后"
-        case ..<(24 * 60): return "\(Int((Double(minutes) / 60).rounded())) 小时后"
-        default:
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = timeZone
-            let names = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"]
-            return names[calendar.component(.weekday, from: date) - 1]
+        return switch minutes {
+        case ..<1: "已重置"
+        case ..<60: "\(minutes) 分钟后"
+        case ..<(24 * 60): "\(Int((Double(minutes) / 60).rounded())) 小时后"
+        default: "\(Int((Double(minutes) / (24 * 60)).rounded())) 天后"
         }
     }
 }
