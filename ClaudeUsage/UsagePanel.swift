@@ -64,10 +64,7 @@ private struct UsageRow: View {
             HStack {
                 Text(title)
                 Spacer()
-                Text(window.map { "\($0.percentUsed)%" } ?? "–%")
-                    .monospacedDigit()
-                    .bold()
-                    .foregroundStyle(Color(nsColor: window?.level.color ?? .systemGray))
+                Text(window.map { "\($0.percentUsed)%" } ?? "–%").monospacedDigit().bold()
             }
             if let resets = window?.resets {
                 Text("重置：\(resets)").font(.caption).foregroundStyle(.secondary)

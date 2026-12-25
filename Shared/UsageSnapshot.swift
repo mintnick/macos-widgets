@@ -6,18 +6,6 @@ struct UsageSnapshot: Equatable, Sendable {
         var percentUsed: Int
         /// Reset time exactly as Claude Code words it, without the time zone.
         var resets: String?
-
-        var level: Level {
-            switch percentUsed {
-            case ..<50: .low
-            case ..<80: .medium
-            default: .high
-            }
-        }
-    }
-
-    enum Level: Sendable {
-        case low, medium, high
     }
 
     var fiveHour: Window

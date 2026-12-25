@@ -40,11 +40,6 @@ struct UsageTests {
         #expect(UsageSnapshot(usageText: "Something else entirely") == nil)
     }
 
-    @Test(arguments: [(0, UsageSnapshot.Level.low), (49, .low), (50, .medium), (79, .medium), (80, .high), (100, .high)])
-    func levelFollowsPercentage(percent: Int, level: UsageSnapshot.Level) {
-        #expect(UsageSnapshot.Window(percentUsed: percent, resets: nil).level == level)
-    }
-
     @Test func reportsCommandErrors() {
         #expect(throws: UsageError.commandFailed("Not logged in")) {
             try UsageClient.decode(Data(#"{"is_error":true,"result":"Not logged in"}"#.utf8))

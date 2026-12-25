@@ -21,6 +21,12 @@ final class UsageStore {
         }
     }
 
+    /// 5-hour percentage first, then weekly. The warning sign means the numbers may be out of date.
+    var menuBarTitle: String {
+        let numbers = snapshot.map { "\($0.fiveHour.percentUsed)% · \($0.weekly.percentUsed)%" } ?? "–% · –%"
+        return errorMessage == nil ? numbers : "\(numbers) ⚠︎"
+    }
+
     func refresh() async {
         guard !isRefreshing else { return }
         isRefreshing = true
