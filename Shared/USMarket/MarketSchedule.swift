@@ -42,6 +42,11 @@ struct MarketSchedule: Sendable {
         let session: MarketSession
         let start: Date
         let end: Date
+
+        /// Rounded up, so the last minute counts as 1.
+        func minutesLeft(at date: Date) -> Int {
+            max(0, Int((end.timeIntervalSince(date) / 60).rounded(.up)))
+        }
     }
 
     /// The session at `date`, joined across midnight: a weekend is one long closed period.
@@ -66,19 +71,10 @@ struct MarketSchedule: Sendable {
         return current ?? Period(session: .closed, start: date, end: date)
     }
 
-    /// `date`, then every five minutes and every session change until `end`.
+    /// `date`, then the start of every minute until `end`. Sessions change on the minute.
     func redraws(from date: Date, until end: Date) -> [Date] {
-        let step = 5.0 * 60
-        var dates = [date]
-        var change = period(at: date).end
-        while let last = dates.last {
-            let tick = Date(timeIntervalSinceReferenceDate:
-                ((last.timeIntervalSinceReferenceDate / step).rounded(.down) + 1) * step)
-            let next = min(tick, change)
-            guard next < end, next > last else { break }
-            dates.append(next)
-            if next == change { change = period(at: next).end }
-        }
-        return dates
+        let nextMinute = ((date.timeIntervalSinceReferenceDate / 60).rounded(.down) + 1) * 60
+        return [date] + stride(from: nextMinute, to: end.timeIntervalSinceReferenceDate, by: 60)
+            .map(Date.init(timeIntervalSinceReferenceDate:))
     }
 }

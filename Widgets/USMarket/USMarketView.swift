@@ -27,12 +27,9 @@ struct USMarketView: View {
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(neon.mix(with: .white, by: 0.25))
                     .glow(neon)
-                Text(timerInterval: period.start...period.end, countsDown: true)
-                    .font(.system(size: 18, weight: .medium, design: .rounded))
-                    .monospacedDigit()
+                countdown(minutes: period.minutesLeft(at: date))
                     .foregroundStyle(neon.mix(with: .white, by: 0.8))
                     .glow(neon)
-                    .multilineTextAlignment(.trailing)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .lineLimit(1)
@@ -42,6 +39,18 @@ struct USMarketView: View {
         .padding(.top, 10)
         .padding(.bottom, 9)
         .environment(\.colorScheme, .dark)
+    }
+
+    /// "6时30分", with units so it can't be read as a time of day.
+    private func countdown(minutes: Int) -> Text {
+        func number(_ value: Int) -> Text {
+            Text("\(value)").font(.system(size: 19, weight: .medium, design: .rounded)).monospacedDigit()
+        }
+        func unit(_ name: String) -> Text {
+            Text(name).font(.system(size: 12, weight: .medium, design: .rounded))
+        }
+        let rest = Text("\(number(minutes % 60))\(unit(" 分"))")
+        return minutes < 60 ? rest : Text("\(number(minutes / 60))\(unit(" 时 "))\(rest)")
     }
 }
 

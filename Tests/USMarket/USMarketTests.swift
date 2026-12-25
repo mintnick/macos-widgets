@@ -72,12 +72,23 @@ struct USMarketTests {
         }
     }
 
-    @Test func redrawsAtEverySessionChange() throws {
-        let dates = schedule.redraws(from: try date("2026-12-15T15:52:10-05:00"), until: try date("2026-12-15T16:08:00-05:00"))
+    @Test func redrawsOnTheMinute() throws {
+        let dates = schedule.redraws(from: try date("2026-12-15T15:58:10-05:00"), until: try date("2026-12-15T16:01:00-05:00"))
         #expect(dates == [
-            try date("2026-12-15T15:52:10-05:00"), try date("2026-12-15T15:55:00-05:00"),
-            try date("2026-12-15T16:00:00-05:00"), try date("2026-12-15T16:05:00-05:00"),
+            try date("2026-12-15T15:58:10-05:00"), try date("2026-12-15T15:59:00-05:00"),
+            try date("2026-12-15T16:00:00-05:00"),
         ])
+    }
+
+    @Test func countsMinutesLeft() throws {
+        func left(_ iso: String) throws -> Int {
+            let moment = try date(iso)
+            return schedule.period(at: moment).minutesLeft(at: moment)
+        }
+        #expect(try left("2026-12-15T09:30:00-05:00") == 390)
+        #expect(try left("2026-12-15T15:58:10-05:00") == 2)
+        #expect(try left("2026-12-15T15:59:00-05:00") == 1)
+        #expect(try left("2026-12-15T16:00:00-05:00") == 240)
     }
 
     @Test func readsPublishedPage() throws {

@@ -28,15 +28,14 @@ struct USMarketProvider: TimelineProvider {
         completion(placeholder(in: context))
     }
 
-    /// Twelve hours of redraws, renewed after six, so a late reload doesn't stop the hand.
-    /// The countdown runs by itself.
+    /// Four hours of minutes, renewed after two, so a late reload doesn't stop the clock.
     func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<USMarketEntry>) -> Void) {
         Task {
             let schedule = MarketSchedule(calendar: await MarketCalendarStore.current())
             let now = Date.now
-            let entries = schedule.redraws(from: now, until: now.addingTimeInterval(12 * 60 * 60))
+            let entries = schedule.redraws(from: now, until: now.addingTimeInterval(4 * 60 * 60))
                 .map { USMarketEntry(date: $0, schedule: schedule) }
-            completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(6 * 60 * 60))))
+            completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(2 * 60 * 60))))
         }
     }
 }
