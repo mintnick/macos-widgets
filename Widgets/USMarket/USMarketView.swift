@@ -50,7 +50,7 @@ private struct MarketDial: View {
     let current: MarketSession
     let minute: Int
 
-    private static let ringWidth = 26.0
+    private static let ringWidth = 17.0
 
     var body: some View {
         GeometryReader { proxy in
@@ -113,7 +113,7 @@ private struct MarketDial: View {
     }
 }
 
-/// A strip light: a coloured body that gets brighter towards a white-hot middle, and a halo when lit.
+/// A strip light: pure colour to a crisp edge, with a white-hot middle and a tight halo when lit.
 private struct NeonTube: View {
     let color: Color
     let isLit: Bool
@@ -123,22 +123,21 @@ private struct NeonTube: View {
     var body: some View {
         ZStack {
             if isLit {
-                path().stroke(color, lineWidth: width).blur(radius: 7).opacity(0.9)
-            }
-            path().stroke(color.mix(with: .black, by: 0.35), lineWidth: width)
-            path().stroke(color, lineWidth: width * 0.68).blur(radius: 1.5)
-            path().stroke(color.mix(with: .white, by: 0.45), lineWidth: width * 0.3).blur(radius: 1.5)
-            if isLit {
-                path().stroke(.white, lineWidth: width * 0.12).blur(radius: 0.8)
+                path().stroke(color, lineWidth: width).blur(radius: 3.5).opacity(0.8)
+                path().stroke(color, lineWidth: width)
+                path().stroke(color.mix(with: .white, by: 0.55), lineWidth: width * 0.5).blur(radius: 1.5)
+                path().stroke(.white, lineWidth: width * 0.2).blur(radius: 0.5)
+            } else {
+                path().stroke(color.opacity(0.65), lineWidth: width)
+                path().stroke(color.mix(with: .white, by: 0.25), lineWidth: width * 0.2).blur(radius: 0.5)
             }
         }
-        .opacity(isLit ? 1 : 0.38)
     }
 }
 
 private extension View {
     func glow(_ color: Color) -> some View {
-        shadow(color: color.opacity(0.9), radius: 2).shadow(color: color.opacity(0.6), radius: 6)
+        shadow(color: color.opacity(0.8), radius: 2.5)
     }
 }
 
@@ -155,11 +154,11 @@ private extension MarketSession {
 
     var neon: Color {
         switch self {
-        case .overnight: Color(red: 0.60, green: 0.25, blue: 1.00)
-        case .preMarket: Color(red: 1.00, green: 0.48, blue: 0.05)
-        case .regular: Color(red: 0.10, green: 1.00, blue: 0.45)
-        case .afterHours: Color(red: 0.00, green: 0.78, blue: 1.00)
-        case .closed: Color(red: 0.50, green: 0.55, blue: 0.66)
+        case .overnight: Color(red: 0.48, green: 0.30, blue: 1.00)
+        case .preMarket: Color(red: 1.00, green: 0.16, blue: 0.62)
+        case .regular: Color(red: 0.00, green: 1.00, blue: 0.62)
+        case .afterHours: Color(red: 0.00, green: 0.80, blue: 1.00)
+        case .closed: Color(red: 0.42, green: 0.52, blue: 0.72)
         }
     }
 }
