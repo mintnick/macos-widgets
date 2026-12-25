@@ -15,7 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !launchedAtLogin { showSettings() }
     }
 
-    /// Called when the Dock icon is clicked.
+    /// The app has no Dock icon, so opening it again (Spotlight, Finder) is how to get back to
+    /// the settings when every menu bar item is hidden.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         showSettings()
         return false

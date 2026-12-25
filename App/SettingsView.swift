@@ -10,7 +10,7 @@ struct SettingsView: View {
             } header: {
                 Text("菜单栏项目")
             } footer: {
-                Text("隐藏后，点 Dock 里的 MacWidgets 图标就能回到这个窗口。")
+                Text("隐藏后，用 Spotlight 或在「应用程序」里再次打开 MacWidgets，就能回到这个窗口。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

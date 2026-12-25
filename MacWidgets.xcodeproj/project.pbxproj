@@ -168,6 +168,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ENABLE_APP_SANDBOX = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = MacWidgets;
+				INFOPLIST_KEY_LSUIElement = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.MacWidgets";
 			};
 			name = Debug;
@@ -178,6 +179,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ENABLE_APP_SANDBOX = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = MacWidgets;
+				INFOPLIST_KEY_LSUIElement = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.MacWidgets";
 			};
 			name = Release;
