@@ -3,7 +3,7 @@ import CoreText
 import SwiftUI
 import WidgetKit
 
-/// Modelled on the Claude widget for iPhone: two rings, with the age of the numbers at the top.
+/// Modelled on the Claude widget for iPhone: two rings. Clicking it opens the app's settings.
 struct ClaudeUsageView: View {
     let date: Date
     let report: UsageReport?
@@ -31,12 +31,14 @@ struct ClaudeUsageView: View {
                 .frame(width: Wordmark.size.width, height: Wordmark.size.height)
                 .accessibilityLabel("Claude")
             Spacer(minLength: 0)
-            Text(status)
-                .font(.system(size: 10))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .fixedSize()
-                .invalidatableContent()
+            // Without this, old numbers would look current.
+            if report?.errorMessage != nil {
+                Text("更新失败")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
             Button(intent: RefreshUsageIntent()) {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 10, weight: .semibold))
@@ -51,11 +53,6 @@ struct ClaudeUsageView: View {
             .accessibilityLabel("刷新")
         }
         .frame(height: 18)
-    }
-
-    private var status: String {
-        if report?.errorMessage != nil { return "更新失败" }
-        return report?.updated.map { UsageText.age(of: $0, at: date) } ?? "未更新"
     }
 
     private func column(_ title: [String], _ window: UsageSnapshot.Window?) -> some View {
@@ -100,6 +97,8 @@ private struct UsageRing: View {
             Text(percent.map { "\($0)%" } ?? "–%")
                 .font(.system(size: 10, weight: .semibold))
                 .monospacedDigit()
+                // Dims while the refresh button is working.
+                .invalidatableContent()
         }
         .padding(2)
         .frame(width: 48, height: 48)

@@ -64,11 +64,6 @@ struct UsageTests {
         }
     }
 
-    @Test(arguments: [(30, "刚刚"), (13 * 60, "13 分钟"), (119 * 60, "1 小时"), (50 * 3600, "2 天")])
-    func wordsAge(seconds: Int, text: String) {
-        #expect(UsageText.age(of: Self.now, at: Self.now.addingTimeInterval(Double(seconds))) == text)
-    }
-
     @Test(arguments: [
         (0, "已重置"), (90, "2 分钟后"), (2 * 3600 + 600, "2 小时后"), (6 * 24 * 3600, "星期四"),
     ])
