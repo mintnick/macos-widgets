@@ -28,6 +28,13 @@ app 在后台运行，不显示 Dock 图标。点菜单栏面板里的「设置�
 
 改了小组件的选项、默认值或名称后，把 `CURRENT_PROJECT_VERSION` 加 1 再安装，否则系统会继续用缓存的旧默认值。
 
+### 美股时钟（桌面小组件）
+
+小号组件，24 小时环形表盘（纽约时间，正午在上）按颜色分出夜盘、盘前、盘中、盘后和休市，下面是当前时段的倒计时。
+
+- 时段按 Nasdaq / NYSE Arca 的 23/5 交易时间，写在 `Shared/USMarket/MarketSchedule.swift`；交易所改时间时改这里。
+- 假期和提前收盘日每 12 小时从 [NYSE 日历](https://www.nyse.com/trade/hours-calendars)读取；读取失败时用上次的结果，再不行就用 `MarketCalendar` 里的规则推算。
+
 ## 构建
 
 ```bash

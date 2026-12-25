@@ -6,5 +6,6 @@ import WidgetKit
 struct MacWidgetsBundle: WidgetBundle {
     var body: some Widget {
         WorldClockWidget()
+        USMarketWidget()
     }
 }
