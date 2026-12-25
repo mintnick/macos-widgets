@@ -51,6 +51,7 @@ private struct MarketDial: View {
     let minute: Int
 
     private static let ringWidth = 17.0
+    private static let cornerRadius = 4.0
 
     var body: some View {
         GeometryReader { proxy in
@@ -62,19 +63,22 @@ private struct MarketDial: View {
                 // All the light first, then the tubes, so no halo falls across a neighbour.
                 ForEach(segments, id: \.minutes.lowerBound) { segment in
                     NeonHalo(
-                        path: arc(segment.minutes, center: center, radius: ring), color: segment.session.neon,
-                        isLit: isLit(segment), width: Self.ringWidth)
+                        shape: tube(segment.minutes, center: center, radius: ring), color: segment.session.neon,
+                        isLit: isLit(segment))
                 }
                 ForEach(segments, id: \.minutes.lowerBound) { segment in
                     NeonTube(
-                        path: arc(segment.minutes, center: center, radius: ring), color: segment.session.neon,
-                        isLit: isLit(segment), width: Self.ringWidth)
+                        shape: tube(segment.minutes, center: center, radius: ring), color: segment.session.neon,
+                        isLit: isLit(segment))
                 }
-                ForEach([0, 6, 12, 18], id: \.self) { hour in
-                    Text("\(hour)")
-                        .font(.system(size: 8, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.5))
-                        .position(point(from: center, radius: radius - Self.ringWidth - 7, at: angle(hour * 60)))
+                ForEach(labelledMinutes, id: \.self) { minute in
+                    Text(minute % 60 == 0 ? "\(minute / 60)" : "\(minute / 60):\(minute % 60)")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.92))
+                        // "9:30" is wider, so it sits further in.
+                        .position(point(
+                            from: center, radius: radius - Self.ringWidth - (minute % 60 == 0 ? 10 : 15),
+                            at: angle(minute)))
                 }
                 hand(center: center, radius: radius)
             }
@@ -103,14 +107,25 @@ private struct MarketDial: View {
         .glow(current.neon)
     }
 
-    private func arc(_ minutes: Range<Int>, center: CGPoint, radius: Double) -> Path {
-        Path { path in
+    /// When each session starts, or plain hours on a day with too few to tell the time by.
+    private var labelledMinutes: [Int] {
+        let starts = segments.map(\.minutes.lowerBound).filter { $0 > 0 }
+        // The evening break is too short for two labels; the overnight start after it matters more.
+        let spaced = starts.filter { start in !starts.contains { $0 > start && $0 - start < 90 } }
+        return spaced.count > 1 ? spaced : [0, 6, 12, 18].map { $0 * 60 }
+    }
+
+    /// A ring segment with rounded corners: a smaller one, grown by an outline with round joins.
+    private func tube(_ minutes: Range<Int>, center: CGPoint, radius: Double) -> Path {
+        let inset = Angle.degrees(1.6) + .radians(Self.cornerRadius / radius)
+        let core = Path { path in
             path.addArc(
                 center: center, radius: radius,
-                startAngle: angle(minutes.lowerBound) + .degrees(1.6),
-                endAngle: angle(minutes.upperBound) - .degrees(1.6),
+                startAngle: angle(minutes.lowerBound) + inset, endAngle: angle(minutes.upperBound) - inset,
                 clockwise: false)
         }
+        .strokedPath(StrokeStyle(lineWidth: Self.ringWidth - Self.cornerRadius * 2))
+        return core.union(core.strokedPath(StrokeStyle(lineWidth: Self.cornerRadius * 2, lineJoin: .round)))
     }
 
     /// Clockwise from 0° at the right; noon is at the top.
@@ -125,47 +140,45 @@ private struct MarketDial: View {
 
 /// Light scattering from a tube into the dark: strong close by, wide and faint further out.
 private struct NeonHalo: View {
-    let path: Path
+    let shape: Path
     let color: Color
     let isLit: Bool
-    let width: Double
 
     var body: some View {
         ZStack {
             if isLit {
-                path.stroke(color, lineWidth: width * 1.5).blur(radius: 18).opacity(0.45)
-                path.stroke(color, lineWidth: width * 1.2).blur(radius: 9).opacity(0.5)
-                path.stroke(color, lineWidth: width).blur(radius: 3.5).opacity(0.7)
+                shape.fill(color).blur(radius: 16).opacity(0.5)
+                shape.fill(color).blur(radius: 8).opacity(0.45)
+                shape.fill(color).blur(radius: 3.5).opacity(0.55)
             } else {
-                path.stroke(color, lineWidth: width).blur(radius: 6).opacity(0.45)
+                shape.fill(color).blur(radius: 6).opacity(0.35)
             }
         }
         .blendMode(.plusLighter)
     }
 }
 
-/// The tube itself, one even band. Overexposed, above all when lit: paler towards the middle, with the
-/// white blurred wide enough to leave no edge inside.
+/// The tube itself, one even band, slightly paler towards the middle. The highlight is the shape
+/// blurred inside its own outline, so it has no edge.
 private struct NeonTube: View {
-    let path: Path
+    let shape: Path
     let color: Color
     let isLit: Bool
-    let width: Double
 
     var body: some View {
         ZStack {
-            path.stroke(isLit ? color : color.mix(with: .black, by: 0.22), lineWidth: width)
-            path.stroke(.white, lineWidth: width * 0.6)
-                .blur(radius: 5)
-                .opacity(isLit ? 0.4 : 0.1)
-                .mask { path.stroke(lineWidth: width) }
+            shape.fill(color.mix(with: .black, by: isLit ? 0.08 : 0.26))
+            shape.fill(.white)
+                .blur(radius: 6)
+                .opacity(isLit ? 0.22 : 0.06)
+                .mask { shape }
         }
     }
 }
 
 private extension View {
     func glow(_ color: Color) -> some View {
-        shadow(color: color.opacity(0.65), radius: 2.5).shadow(color: color.opacity(0.35), radius: 8)
+        shadow(color: color.opacity(0.5), radius: 2.5).shadow(color: color.opacity(0.3), radius: 8)
     }
 }
 
