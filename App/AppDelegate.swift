@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Owns the settings window and the state of the menu bar tools.
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let translate = TranslateStore()
     private var settingsWindow: NSWindow?
 
@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !launchedAtLogin { showSettings() }
     }
 
-    /// The app has no Dock icon, so opening it again (Spotlight, Finder) is how to get back to
+    /// The app usually has no Dock icon, so opening it again (Spotlight, Finder) is how to get back to
     /// the settings.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         showSettings()
@@ -26,17 +26,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         false
     }
 
+    /// While the settings are open the app has a Dock icon and is in the ⌘Tab switcher.
     func showSettings() {
-        if settingsWindow?.isVisible != true {
+        let isOpen = settingsWindow.map { $0.isVisible || $0.isMiniaturized } ?? false
+        if !isOpen {
             let window = NSWindow(
                 contentViewController: NSHostingController(rootView: SettingsView(translate: translate)))
             window.title = "MacWidgets 设置"
-            window.styleMask = [.titled, .closable]
+            window.styleMask = [.titled, .closable, .miniaturizable]
             window.isReleasedWhenClosed = false
+            window.delegate = self
             window.center()
             settingsWindow = window
         }
+        NSApplication.shared.setActivationPolicy(.regular)
         NSApplication.shared.activate()
+        settingsWindow?.deminiaturize(nil)
         settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        NSApplication.shared.setActivationPolicy(.accessory)
     }
 }
