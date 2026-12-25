@@ -1,11 +1,13 @@
 import SwiftUI
 
 struct ClaudeUsageMenu: Scene {
-    @State private var store = UsageStore()
+    @Bindable var store: UsageStore
+    let showSettings: () -> Void
 
     var body: some Scene {
-        MenuBarExtra {
-            UsagePanel(store: store)
+        // Without `isInserted`, removing the item would quit the whole app.
+        MenuBarExtra(isInserted: $store.isShown) {
+            UsagePanel(store: store, showSettings: showSettings)
         } label: {
             Text(store.menuBarTitle).monospacedDigit()
         }

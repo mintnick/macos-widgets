@@ -2,6 +2,7 @@ import SwiftUI
 
 struct UsagePanel: View {
     let store: UsageStore
+    let showSettings: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -24,7 +25,7 @@ struct UsagePanel: View {
                     .disabled(store.isRefreshing)
             }
 
-            AppControls()
+            PanelFooter(showSettings: showSettings)
         }
         .padding(14)
         .frame(width: 260)

@@ -9,22 +9,52 @@ final class UsageStore {
     private(set) var errorMessage: String?
     private(set) var isRefreshing = false
 
-    private let client = UsageClient()
-    private static let interval: Duration = .seconds(5 * 60)
+    // MARK: Settings
 
-    init() {
-        Task { [weak self] in
-            while let self {
-                await self.refresh()
-                try? await Task.sleep(for: Self.interval)
-            }
+    static let refreshChoices = [1, 5, 15, 30]
+
+    /// Also set to false by the system when the user drags the item out of the menu bar.
+    var isShown: Bool {
+        didSet {
+            guard isShown != oldValue else { return }
+            defaults.set(isShown, forKey: Key.isShown)
+            restartPolling()
         }
     }
 
-    /// 5-hour percentage first, then weekly. The warning sign means the numbers may be out of date.
+    var refreshMinutes: Int {
+        didSet {
+            guard refreshMinutes != oldValue else { return }
+            defaults.set(refreshMinutes, forKey: Key.refreshMinutes)
+            restartPolling()
+        }
+    }
+
+    var display: UsageDisplay {
+        didSet { defaults.set(display.rawValue, forKey: Key.display) }
+    }
+
+    private enum Key {
+        static let isShown = "claudeUsage.isShown"
+        static let refreshMinutes = "claudeUsage.refreshMinutes"
+        static let display = "claudeUsage.display"
+    }
+
+    private let defaults = UserDefaults.standard
+    private let client = UsageClient()
+    private var polling: Task<Void, Never>?
+
+    init() {
+        isShown = defaults.object(forKey: Key.isShown) as? Bool ?? true
+        let minutes = defaults.integer(forKey: Key.refreshMinutes)
+        refreshMinutes = Self.refreshChoices.contains(minutes) ? minutes : 5
+        display = defaults.string(forKey: Key.display).flatMap(UsageDisplay.init) ?? .both
+        restartPolling()
+    }
+
+    /// The warning sign means the numbers may be out of date.
     var menuBarTitle: String {
-        let numbers = snapshot.map { "\($0.fiveHour.percentUsed)% · \($0.weekly.percentUsed)%" } ?? "–% · –%"
-        return errorMessage == nil ? numbers : "\(numbers) ⚠︎"
+        display.title(for: snapshot) + (errorMessage == nil ? "" : " ⚠︎")
     }
 
     func refresh() async {
@@ -43,5 +73,18 @@ final class UsageStore {
     func refreshIfStale() async {
         if let lastUpdated, Date.now.timeIntervalSince(lastUpdated) < 60 { return }
         await refresh()
+    }
+
+    /// Nothing is queried while the item is hidden.
+    private func restartPolling() {
+        polling?.cancel()
+        guard isShown else { return }
+        let interval = Duration.seconds(refreshMinutes * 60)
+        polling = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.refresh()
+                try? await Task.sleep(for: interval)
+            }
+        }
     }
 }

@@ -1,9 +1,12 @@
 import SwiftUI
 
-/// One app hosts every tool. Each tool is its own scene; add new ones here.
+/// One app hosts every tool. To add one: keep its state in `AppDelegate`, add its scene
+/// here, and add its switch to `SettingsView`.
 @main
 struct MacWidgetsApp: App {
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
+
     var body: some Scene {
-        ClaudeUsageMenu()
+        ClaudeUsageMenu(store: delegate.claudeUsage, showSettings: delegate.showSettings)
     }
 }

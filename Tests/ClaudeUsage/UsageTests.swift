@@ -40,6 +40,15 @@ struct UsageTests {
         #expect(UsageSnapshot(usageText: "Something else entirely") == nil)
     }
 
+    @Test func menuBarTitleFollowsDisplaySetting() {
+        let snapshot = UsageSnapshot(
+            fiveHour: .init(percentUsed: 3, resets: nil), weekly: .init(percentUsed: 42, resets: nil))
+        #expect(UsageDisplay.both.title(for: snapshot) == "3% · 42%")
+        #expect(UsageDisplay.fiveHour.title(for: snapshot) == "3%")
+        #expect(UsageDisplay.weekly.title(for: snapshot) == "42%")
+        #expect(UsageDisplay.both.title(for: nil) == "–% · –%")
+    }
+
     @Test func reportsCommandErrors() {
         #expect(throws: UsageError.commandFailed("Not logged in")) {
             try UsageClient.decode(Data(#"{"is_error":true,"result":"Not logged in"}"#.utf8))
