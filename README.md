@@ -24,7 +24,7 @@ app 在后台运行，不显示 Dock 图标。点菜单栏面板里的「设置�
 
 小号组件，显示 4 个城市的 24 小时制时间；日期和本机不同时标出「昨天」或「明天」。右键「编辑小组件」选择城市。
 
-要增加城市，在 `Shared/WorldClock/City.swift` 加时区，在 `Widgets/WorldClock/WorldClockIntent.swift` 加名称。
+要增加城市，改 `Shared/WorldClock/City.swift`。小组件的选项只用文本等基本类型：app 没有开发者团队签名，`AppEnum` 选项会读取失败并退回默认值。
 
 ## 构建
 

@@ -42,6 +42,15 @@ struct WorldClockTests {
         }
     }
 
+    @Test func readsConfiguredCity() {
+        #expect(City(configured: "UTC") == .utc)
+        #expect(City(configured: "Europe/London") == .london)
+        #expect(City(configured: "不存在") == nil)
+        for city in City.allCases {
+            #expect(City(configured: city.name) == city)
+        }
+    }
+
     @Test func redrawsOnTheMinute() throws {
         let start = try date("2026-12-26T00:05:42Z")
         #expect(ClockSchedule.minutes(from: start, count: 3) == [
