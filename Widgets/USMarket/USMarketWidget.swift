@@ -5,7 +5,7 @@ struct USMarketWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "USMarket", provider: USMarketProvider()) { entry in
             USMarketView(date: entry.date, schedule: entry.schedule)
-                .containerBackground(.background, for: .widget)
+                .containerBackground(USMarketView.background, for: .widget)
         }
         .configurationDisplayName("美股时钟")
         .description("美股当前时段和剩余时间，按纽约时间显示。")
