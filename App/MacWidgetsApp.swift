@@ -8,5 +8,10 @@ struct MacWidgetsApp: App {
 
     var body: some Scene {
         ClaudeUsageMenu(store: delegate.claudeUsage, showSettings: delegate.showSettings)
+            .commands {
+                CommandGroup(replacing: .appSettings) {
+                    Button("设置…", action: delegate.showSettings).keyboardShortcut(",")
+                }
+            }
     }
 }

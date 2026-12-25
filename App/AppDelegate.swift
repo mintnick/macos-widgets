@@ -7,11 +7,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let claudeUsage = UsageStore()
     private var settingsWindow: NSWindow?
 
-    /// With every item hidden there is nothing to click, so opening the app shows the settings.
+    /// Opening the app shows the settings; starting at login stays quiet.
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if !claudeUsage.isShown { showSettings() }
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let launchedAtLogin = event?.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue
+            == OSType(keyAELaunchedAsLogInItem)
+        if !launchedAtLogin { showSettings() }
     }
 
+    /// Called when the Dock icon is clicked.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         showSettings()
         return false
