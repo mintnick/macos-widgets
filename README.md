@@ -51,7 +51,7 @@ xcodebuild -project MacWidgets.xcodeproj -scheme MacWidgets -derivedDataPath bui
 
 ## 安装
 
-增删小组件，或改了它们的选项、默认值、名称后，先把 `CURRENT_PROJECT_VERSION` 加 1，否则系统会继续用缓存的旧信息。
+增删小组件，或改了它们的选项、默认值、名称后，先把 `CURRENT_PROJECT_VERSION` 加 1，否则系统会继续用缓存的旧信息。构建时系统就会按版本号记下组件列表，所以加 1 之后如果又增删了组件，要再加一次。
 
 替换 `/Applications/MacWidgets.app` 前，先退出 app 并结束旧的小组件进程，否则系统会拿旧进程对新版本，刷新失败：
 
