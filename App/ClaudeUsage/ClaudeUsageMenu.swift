@@ -1,7 +1,6 @@
 import SwiftUI
 
-@main
-struct ClaudeUsageApp: App {
+struct ClaudeUsageMenu: Scene {
     @State private var store = UsageStore()
 
     var body: some Scene {

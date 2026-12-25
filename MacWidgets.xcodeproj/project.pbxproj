@@ -7,13 +7,13 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		A10000000000000000000001 /* ClaudeUsage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClaudeUsage.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A10000000000000000000002 /* ClaudeUsageTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ClaudeUsageTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000001 /* MacWidgets.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacWidgets.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000002 /* MacWidgetsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacWidgetsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A20000000000000000000001 /* ClaudeUsage */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ClaudeUsage; sourceTree = "<group>"; };
-		A20000000000000000000002 /* ClaudeUsageTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ClaudeUsageTests; sourceTree = "<group>"; };
+		A20000000000000000000001 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		A20000000000000000000002 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
 		A20000000000000000000003 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
@@ -21,8 +21,8 @@
 		A30000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				A20000000000000000000001 /* ClaudeUsage */,
-				A20000000000000000000002 /* ClaudeUsageTests */,
+				A20000000000000000000001 /* App */,
+				A20000000000000000000002 /* Tests */,
 				A20000000000000000000003 /* Shared */,
 				A30000000000000000000002 /* Products */,
 			);
@@ -31,8 +31,8 @@
 		A30000000000000000000002 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000001 /* ClaudeUsage.app */,
-				A10000000000000000000002 /* ClaudeUsageTests.xctest */,
+				A10000000000000000000001 /* MacWidgets.app */,
+				A10000000000000000000002 /* MacWidgetsTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -54,7 +54,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXNativeTarget section */
-		A70000000000000000000001 /* ClaudeUsage */ = {
+		A70000000000000000000001 /* MacWidgets */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A90000000000000000000002;
 			buildPhases = (
@@ -65,15 +65,15 @@
 			buildRules = ();
 			dependencies = ();
 			fileSystemSynchronizedGroups = (
-				A20000000000000000000001 /* ClaudeUsage */,
+				A20000000000000000000001 /* App */,
 				A20000000000000000000003 /* Shared */,
 			);
-			name = ClaudeUsage;
-			productName = ClaudeUsage;
-			productReference = A10000000000000000000001 /* ClaudeUsage.app */;
+			name = MacWidgets;
+			productName = MacWidgets;
+			productReference = A10000000000000000000001 /* MacWidgets.app */;
 			productType = "com.apple.product-type.application";
 		};
-		A70000000000000000000002 /* ClaudeUsageTests */ = {
+		A70000000000000000000002 /* MacWidgetsTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A90000000000000000000003;
 			buildPhases = (
@@ -83,12 +83,12 @@
 			buildRules = ();
 			dependencies = ();
 			fileSystemSynchronizedGroups = (
-				A20000000000000000000002 /* ClaudeUsageTests */,
+				A20000000000000000000002 /* Tests */,
 				A20000000000000000000003 /* Shared */,
 			);
-			name = ClaudeUsageTests;
-			productName = ClaudeUsageTests;
-			productReference = A10000000000000000000002 /* ClaudeUsageTests.xctest */;
+			name = MacWidgetsTests;
+			productName = MacWidgetsTests;
+			productReference = A10000000000000000000002 /* MacWidgetsTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -114,8 +114,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A70000000000000000000001 /* ClaudeUsage */,
-				A70000000000000000000002 /* ClaudeUsageTests */,
+				A70000000000000000000001 /* MacWidgets */,
+				A70000000000000000000002 /* MacWidgetsTests */,
 			);
 		};
 /* End PBXProject section */
@@ -166,9 +166,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ENABLE_APP_SANDBOX = NO;
-				INFOPLIST_KEY_CFBundleDisplayName = "Claude 用量";
+				INFOPLIST_KEY_CFBundleDisplayName = MacWidgets;
 				INFOPLIST_KEY_LSUIElement = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.ClaudeUsage";
+				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.MacWidgets";
 			};
 			name = Debug;
 		};
@@ -176,23 +176,23 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ENABLE_APP_SANDBOX = NO;
-				INFOPLIST_KEY_CFBundleDisplayName = "Claude 用量";
+				INFOPLIST_KEY_CFBundleDisplayName = MacWidgets;
 				INFOPLIST_KEY_LSUIElement = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.ClaudeUsage";
+				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.MacWidgets";
 			};
 			name = Release;
 		};
 		A80000000000000000000005 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.ClaudeUsageTests";
+				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.MacWidgetsTests";
 			};
 			name = Debug;
 		};
 		A80000000000000000000006 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.ClaudeUsageTests";
+				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.MacWidgetsTests";
 			};
 			name = Release;
 		};

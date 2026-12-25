@@ -72,7 +72,7 @@ struct UsageClient: Sendable {
         guard let claude = locateClaude() else { throw UsageError.claudeNotFound }
 
         // A fixed, empty folder keeps project settings and CLAUDE.md files out of the query.
-        let folder = URL.applicationSupportDirectory.appending(path: "ClaudeUsage", directoryHint: .isDirectory)
+        let folder = URL.applicationSupportDirectory.appending(path: "MacWidgets/ClaudeUsage", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
         let process = Process()
