@@ -3,10 +3,9 @@
 自用的 macOS 小工具，全部装在一个 app（`MacWidgets.app`）里。
 
 - `App/`：app 本体，每个工具一个文件夹；新增时在 `AppDelegate`、`MacWidgetsApp` 和 `SettingsView` 里各加一处
-- `Shared/`：不含界面的代码，以后可以和桌面小组件共用
+- `Widgets/`：桌面小组件（`WidgetExtension` target），新增时在 `MacWidgetsBundle` 里加一处
+- `Shared/`：不含界面的代码，app、桌面小组件和测试共用
 - `Tests/`：单元测试
-
-新增桌面小组件时，再加一个 `WidgetExtension` target，所有桌面小组件都放在里面。
 
 ## 设置
 
@@ -20,6 +19,12 @@ app 在后台运行，不显示 Dock 图标。点菜单栏面板里的「设置�
 
 运行本机的 `claude -p "/usage" --output-format json` 并解析输出，不消耗 token，也不读取登录凭证。
 输出是给人看的文本，Claude Code 更新后格式可能变化；解析失败时菜单栏会显示 ⚠︎，修改 `Shared/ClaudeUsage/UsageSnapshot.swift` 即可。
+
+### 世界时钟（桌面小组件）
+
+小号组件，显示 4 个城市的 24 小时制时间；日期和本机不同时标出「昨天」或「明天」。右键「编辑小组件」选择城市。
+
+要增加城市，在 `Shared/WorldClock/City.swift` 加时区，在 `Widgets/WorldClock/WorldClockIntent.swift` 加名称。
 
 ## 构建
 

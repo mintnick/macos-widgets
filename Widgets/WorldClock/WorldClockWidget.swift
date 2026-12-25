@@ -1,0 +1,42 @@
+import SwiftUI
+import WidgetKit
+
+struct WorldClockWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(
+            kind: "WorldClock", intent: WorldClockIntent.self, provider: WorldClockProvider()
+        ) { entry in
+            WorldClockView(date: entry.date, cities: entry.cities)
+                .containerBackground(.background, for: .widget)
+        }
+        .configurationDisplayName("世界时钟")
+        .description("四个城市的 24 小时制时间。")
+        .supportedFamilies([.systemSmall])
+        .contentMarginsDisabled()
+    }
+}
+
+struct WorldClockEntry: TimelineEntry {
+    let date: Date
+    let cities: [City]
+}
+
+struct WorldClockProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> WorldClockEntry {
+        WorldClockEntry(date: .now, cities: WorldClockIntent().cities)
+    }
+
+    func snapshot(for configuration: WorldClockIntent, in context: Context) async -> WorldClockEntry {
+        WorldClockEntry(date: .now, cities: configuration.cities)
+    }
+
+    /// Four hours of minutes, renewed after two. That is about 12 reloads a day, well within the
+    /// system's budget, and a reload can run two hours late before the clock stops.
+    func timeline(for configuration: WorldClockIntent, in context: Context) async -> Timeline<WorldClockEntry> {
+        let now = Date.now
+        let entries = ClockSchedule.minutes(from: now, count: 240).map {
+            WorldClockEntry(date: $0, cities: configuration.cities)
+        }
+        return Timeline(entries: entries, policy: .after(now.addingTimeInterval(2 * 60 * 60)))
+    }
+}
