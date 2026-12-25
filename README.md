@@ -17,6 +17,8 @@ app 平时在后台运行，只有设置窗口打开时才显示 Dock 图标、�
 
 ### 翻译（菜单栏）
 
+<img src="docs/screenshots/translate.png" width="280" alt="翻译截图">
+
 点图标打开面板，上方输入词或短语，下方显示译文，停止输入后自动翻译。默认中文译成英文，其他语言译成中文，两边都可以手动选语言。
 
 用 Apple 的本机翻译，免费，文字不上传；第一次使用要在设置里下载语言包。
@@ -25,6 +27,8 @@ app 平时在后台运行，只有设置窗口打开时才显示 Dock 图标、�
 
 ### 世界时钟（桌面小组件）
 
+<img src="docs/screenshots/world-clock.png" width="170" alt="世界时钟截图">
+
 小号组件，显示 4 个城市的 24 小时制时间；日期和本机不同时标出「昨天」或「明天」。右键「编辑小组件」选择城市。
 
 要增加城市，改 `Shared/WorldClock/City.swift`。小组件的选项只用文本等基本类型：app 没有开发者团队签名，`AppEnum` 选项会读取失败并退回默认值。
@@ -32,12 +36,16 @@ app 平时在后台运行，只有设置窗口打开时才显示 Dock 图标、�
 
 ### 美股时钟（桌面小组件）
 
+<img src="docs/screenshots/us-market.png" width="170" alt="美股时钟截图">
+
 小号组件，用文字显示离下一次开盘或收盘还有多久，下面是当前交易日的进度条，分夜盘、盘前、盘中、盘后四段。交易日从前一晚 21:00（纽约时间）的夜盘开始；非交易日进度条变灰。
 
 - 时段按 Nasdaq / NYSE Arca 的 23/5 交易时间，写在 `Shared/USMarket/MarketSchedule.swift`；交易所改时间时改这里。
 - 假期和提前收盘日每 12 小时从 [NYSE 日历](https://www.nyse.com/trade/hours-calendars)读取；读取失败时用上次的结果，再不行就用 `MarketCalendar` 里的规则推算。
 
 ### Claude 用量（桌面小组件）
+
+<img src="docs/screenshots/claude-usage.png" width="170" alt="Claude 用量截图">
 
 小号组件，仿 iPhone 上的 Claude 组件：两个圆环是当前会话和每周用量，下面是重置时间，右上角是刷新按钮。点组件的其他位置打开设置；macOS 不允许小组件自定义右键菜单。默认每 15 分钟刷新，可以在设置里改成 5 到 60 分钟或仅手动。
 
