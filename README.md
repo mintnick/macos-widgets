@@ -26,7 +26,6 @@ app 在后台运行，不显示 Dock 图标。点菜单栏面板里的「设置�
 
 要增加城市，改 `Shared/WorldClock/City.swift`。小组件的选项只用文本等基本类型：app 没有开发者团队签名，`AppEnum` 选项会读取失败并退回默认值。
 
-改了小组件的选项、默认值或名称后，把 `CURRENT_PROJECT_VERSION` 加 1 再安装，否则系统会继续用缓存的旧默认值。
 
 ### 美股时钟（桌面小组件）
 
@@ -39,4 +38,14 @@ app 在后台运行，不显示 Dock 图标。点菜单栏面板里的「设置�
 
 ```bash
 xcodebuild -project MacWidgets.xcodeproj -scheme MacWidgets -derivedDataPath build test
+```
+
+## 安装
+
+增删小组件，或改了它们的选项、默认值、名称后，先把 `CURRENT_PROJECT_VERSION` 加 1，否则系统会继续用缓存的旧信息。
+
+替换 `/Applications/MacWidgets.app` 前，先退出 app 并结束旧的小组件进程，否则系统会拿旧进程对新版本，刷新失败：
+
+```bash
+pkill -f "MacWidgets.*WidgetExtension"
 ```
