@@ -7,7 +7,6 @@ struct MacWidgetsApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
-        ClaudeUsageMenu(store: delegate.claudeUsage, showSettings: delegate.showSettings)
         TranslateMenu(store: delegate.translate, showSettings: delegate.showSettings)
             .commands {
                 CommandGroup(replacing: .appSettings) {

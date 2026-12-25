@@ -4,7 +4,6 @@ import SwiftUI
 /// Owns the settings window and the state of the menu bar tools.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    let claudeUsage = UsageStore()
     let translate = TranslateStore()
     private var settingsWindow: NSWindow?
 
@@ -32,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let isOpen = settingsWindow.map { $0.isVisible || $0.isMiniaturized } ?? false
         if !isOpen {
             let window = NSWindow(
-                contentViewController: NSHostingController(rootView: SettingsView(claudeUsage: claudeUsage, translate: translate)))
+                contentViewController: NSHostingController(rootView: SettingsView(translate: translate)))
             window.title = "MacWidgets 设置"
             window.styleMask = [.titled, .closable, .miniaturizable]
             window.isReleasedWhenClosed = false
