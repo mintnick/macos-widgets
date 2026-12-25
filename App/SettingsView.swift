@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
+    let claudeUsage: UsageStore
     @Bindable var translate: TranslateStore
 
     var body: some View {
@@ -10,6 +11,7 @@ struct SettingsView: View {
             }
 
             TranslateSettings(store: translate)
+            ClaudeUsageSettings(store: claudeUsage)
 
             Section("通用") {
                 LaunchAtLoginToggle()

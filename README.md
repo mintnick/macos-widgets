@@ -35,6 +35,14 @@ app 平时在后台运行，只有设置窗口打开时才显示 Dock 图标、�
 - 时段按 Nasdaq / NYSE Arca 的 23/5 交易时间，写在 `Shared/USMarket/MarketSchedule.swift`；交易所改时间时改这里。
 - 假期和提前收盘日每 12 小时从 [NYSE 日历](https://www.nyse.com/trade/hours-calendars)读取；读取失败时用上次的结果，再不行就用 `MarketCalendar` 里的规则推算。
 
+### Claude 用量（桌面小组件）
+
+小号组件，仿 iPhone 上的 Claude 组件：两个圆环是当前会话和每周用量，下面是重置时间，右上角是数据更新至今的时间和刷新按钮。默认每 15 分钟刷新，可以在设置里改成 5 到 60 分钟或仅手动。
+
+- 小组件在沙盒里不能运行命令，所以由 app 查询，写入 `~/Library/Application Support/MacWidgets/claude-usage.json` 给小组件读；刷新按钮只是通知 app 去查询。app 没有运行时数据不会更新，点一下小组件就能打开它。
+- app 运行本机的 `claude -p "/usage" --output-format json` 并解析输出，不消耗 token，也不读取登录凭证。Claude Code 更新后格式可能变化；显示「更新失败」时，先看设置里的错误信息，再改 `Shared/ClaudeUsage/UsageSnapshot.swift`。
+- 系统限制小组件每天的刷新次数，间隔设得很短时，显示可能会晚一些。
+
 ## 构建
 
 ```bash
