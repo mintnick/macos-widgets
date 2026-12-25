@@ -3,10 +3,15 @@ import SwiftUI
 struct TranslatePanel: View {
     @Bindable var store: TranslateStore
     let showSettings: () -> Void
+
+    private static let textFont = Font.system(size: 16)
+    /// Two lines; longer text scrolls.
+    private static let textHeight: CGFloat = 44
+
     @FocusState private var isInputFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
                 LanguagePicker(
                     label: "原文语言", choice: $store.chosenSource, automatic: store.languages?.source)
@@ -18,10 +23,10 @@ struct TranslatePanel: View {
                 .disabled(store.input.isEmpty)
             }
             TextEditor(text: $store.input)
-                .font(.body)
+                .font(Self.textFont)
                 .scrollContentBackground(.hidden)
                 .focused($isInputFocused)
-                .frame(height: 100)
+                .frame(height: Self.textHeight)
 
             Divider()
 
@@ -32,38 +37,27 @@ struct TranslatePanel: View {
                 if store.isTranslating { ProgressView().controlSize(.mini) }
                 Button("复制译文", systemImage: "doc.on.doc", action: store.copyOutput)
                     .disabled(store.output.isEmpty)
+                Button("设置", systemImage: "gearshape", action: showSettings)
             }
             ScrollView {
                 Group {
                     if let problem = store.problem {
                         ProblemView(problem: problem, store: store, showSettings: showSettings)
                     } else {
-                        Text(store.output).textSelection(.enabled)
+                        Text(store.output).font(Self.textFont).textSelection(.enabled)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // Lines up with the text in the editor above.
                 .padding(.horizontal, 5)
             }
-            .frame(height: 100)
-
-            Divider()
-
-            HStack {
-                Picker("翻译服务", selection: $store.provider) {
-                    ForEach(TranslationProvider.allCases, id: \.self) { Text($0.name) }
-                }
-                .labelsHidden()
-                .fixedSize()
-                Spacer()
-                Button("设置", systemImage: "gearshape", action: showSettings)
-            }
+            .frame(height: Self.textHeight)
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
         .controlSize(.small)
-        .padding(12)
-        .frame(width: 340)
+        .padding(10)
+        .frame(width: 280)
         .onAppear { isInputFocused = true }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             isInputFocused = true
@@ -100,9 +94,6 @@ private struct ProblemView: View {
             case .failed(let message):
                 Text(message).foregroundStyle(.red).textSelection(.enabled)
                 Button("重试", action: store.translateSoon)
-            case .needsKey:
-                Text("使用 \(store.provider.name) 需要先填写 API key。").foregroundStyle(.secondary)
-                Button("去设置…", action: showSettings)
             case .needsLanguagePack:
                 Text("本地翻译需要先下载语言包。").foregroundStyle(.secondary)
                 Button("去下载…", action: showSettings)

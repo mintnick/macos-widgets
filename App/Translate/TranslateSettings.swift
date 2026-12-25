@@ -2,20 +2,11 @@ import SwiftUI
 import Translation
 
 struct TranslateSettings: View {
-    @Bindable var store: TranslateStore
+    let store: TranslateStore
 
     var body: some View {
         Section("翻译") {
-            Picker("翻译服务", selection: $store.provider) {
-                ForEach(TranslationProvider.allCases, id: \.self) { Text($0.name) }
-            }
-            switch store.provider {
-            case .local:
-                LanguagePackRow(store: store)
-            case .chatGPT, .claude:
-                // A new identity, so that one service's key is never left in the other's field.
-                APIKeyRows(store: store, provider: store.provider).id(store.provider)
-            }
+            LanguagePackRow(store: store)
         }
         .disabled(!store.isShown)
     }
@@ -79,126 +70,4 @@ private struct LanguagePackRow: View {
         status = await LanguageAvailability().status(from: pair.source.locale, to: pair.target.locale)
         if status == .installed, old != nil, old != .installed { store.translateSoon() }
     }
-}
-
-private struct APIKeyRows: View {
-    let store: TranslateStore
-    let provider: TranslationProvider
-
-    private enum Check: Equatable {
-        case testing, passed
-        case failed(String)
-    }
-
-    @State private var key = ""
-    @State private var hasKey = false
-    @State private var check: Check?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(provider.setupSteps.enumerated()), id: \.offset) { index, step in
-                Text("\(index + 1). \(Text(.init(step)))")
-            }
-            Text(provider.setupNote).font(.caption).foregroundStyle(.secondary)
-        }
-
-        LabeledContent("API key") {
-            if hasKey {
-                Text("已保存在钥匙串")
-                Button("删除", action: deleteKey)
-            } else {
-                SecureField("API key", text: $key, prompt: Text(provider.keyPrompt))
-                    .labelsHidden()
-                    .onSubmit(saveKey)
-                Button("保存", action: saveKey).disabled(trimmedKey.isEmpty)
-            }
-        }
-        .onAppear { hasKey = APIKeychain.hasKey(for: provider) }
-
-        Picker("模型", selection: Binding(
-            get: { store.model(for: provider) },
-            set: {
-                store.setModel($0, for: provider)
-                check = nil
-            }
-        )) {
-            ForEach(provider.models, id: \.id) { Text($0.name) }
-        }
-
-        LabeledContent {
-            Button("测试", action: test).disabled(!hasKey || check == .testing)
-        } label: {
-            switch check {
-            case nil: Text("检查能否使用")
-            case .testing: Text("正在测试…")
-            case .passed: Text("可以使用").foregroundStyle(.green)
-            case .failed(let message): Text(message).foregroundStyle(.red).textSelection(.enabled)
-            }
-        }
-    }
-
-    private var trimmedKey: String { key.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-    private func saveKey() {
-        guard !trimmedKey.isEmpty else { return }
-        do {
-            try store.saveKey(trimmedKey, for: provider)
-            key = ""
-            hasKey = true
-            test()
-        } catch {
-            check = .failed(error.localizedDescription)
-        }
-    }
-
-    private func deleteKey() {
-        do {
-            try store.deleteKey(for: provider)
-            hasKey = false
-            check = nil
-        } catch {
-            check = .failed(error.localizedDescription)
-        }
-    }
-
-    private func test() {
-        check = .testing
-        Task {
-            do {
-                try await store.test(provider)
-                check = .passed
-            } catch {
-                check = .failed(error.localizedDescription)
-            }
-        }
-    }
-}
-
-private extension TranslationProvider {
-    /// Markdown.
-    var setupSteps: [String] {
-        switch self {
-        case .local: []
-        case .chatGPT: [
-            "在 [OpenAI 平台](https://platform.openai.com/settings/organization/billing/overview)登录并充值",
-            "[创建 API key](https://platform.openai.com/api-keys) 并复制",
-            "粘贴到下面，点「保存」",
-        ]
-        case .claude: [
-            "在 [Claude 平台](https://platform.claude.com/settings/billing)登录并充值",
-            "[创建 API key](https://platform.claude.com/settings/keys) 并复制",
-            "粘贴到下面，点「保存」",
-        ]
-        }
-    }
-
-    var setupNote: String {
-        switch self {
-        case .local: ""
-        case .chatGPT: "按用量收费，和 ChatGPT 订阅分开计费。输入的文字会发送给 OpenAI。"
-        case .claude: "按用量收费，和 Claude 订阅分开计费。输入的文字会发送给 Anthropic。"
-        }
-    }
-
-    var keyPrompt: String { self == .claude ? "sk-ant-…" : "sk-…" }
 }

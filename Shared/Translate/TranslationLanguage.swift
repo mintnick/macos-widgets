@@ -48,15 +48,6 @@ enum TranslationLanguage: String, CaseIterable, Sendable {
         }
     }
 
-    /// Used in the prompts for ChatGPT and Claude.
-    var englishName: String {
-        switch self {
-        case .chinese: "Simplified Chinese"
-        case .traditionalChinese: "Traditional Chinese"
-        default: Locale(identifier: "en").localizedString(forLanguageCode: rawValue) ?? rawValue
-        }
-    }
-
     var locale: Locale.Language { Locale.Language(identifier: rawValue) }
 
     /// Chinese goes to English, everything else to Chinese.
@@ -102,6 +93,9 @@ enum TranslationLanguage: String, CaseIterable, Sendable {
         let recognizer = NLLanguageRecognizer()
         recognizer.languageConstraints = allCases.map { NLLanguage($0.rawValue) }
         recognizer.processString(text)
+        // English phrases with borrowed words, such as "a la carte menu", score low but not zero.
+        let english = recognizer.languageHypotheses(withMaximum: allCases.count)[.english] ?? 0
+        if english > 0.2 { return .english }
         return recognizer.dominantLanguage.flatMap { TranslationLanguage(rawValue: $0.rawValue) }
     }
 }
