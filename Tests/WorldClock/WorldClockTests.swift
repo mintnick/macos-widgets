@@ -23,6 +23,33 @@ struct WorldClockTests {
         #expect(try reading(moment, .newYork).dayOffset == -1)
     }
 
+    @Test func showsTwelveHourTime() throws {
+        func reading(_ iso: String) throws -> ClockReading {
+            ClockReading(at: try date(iso), in: .gmt, style: .twelve, localTimeZone: .gmt)
+        }
+        for (hour, time, half) in [
+            ("00", "12:05", "上午"), ("09", "9:05", "上午"), ("12", "12:05", "下午"), ("23", "11:05", "下午"),
+        ] {
+            let result = try reading("2026-12-26T\(hour):05:00Z")
+            #expect(result.time == time)
+            #expect(result.halfOfDay == half)
+        }
+        #expect(ClockReading(at: try date("2026-12-26T09:05:00Z"), in: .gmt).halfOfDay == nil)
+    }
+
+    @Test func codesFollowDaylightSaving() throws {
+        let january = try date("2027-01-15T12:00:00Z")
+        let july = try date("2027-07-15T12:00:00Z")
+        #expect(City.newYork.code(at: january) == "EST")
+        #expect(City.newYork.code(at: july) == "EDT")
+        #expect(City.auckland.code(at: january) == "NZDT")
+        #expect(City.auckland.code(at: july) == "NZST")
+        #expect(City.local.code(at: january, localTimeZone: auckland) == "NZDT")
+        // A zone that isn't in the list still gets a label.
+        let nepal = try #require(TimeZone(identifier: "Asia/Kathmandu"))
+        #expect(City.local.code(at: january, localTimeZone: nepal) == "GMT+5:45")
+    }
+
     @Test func dayOffsetCrossesYearEnd() throws {
         let moment = try date("2026-12-31T12:00:00Z")
         let ahead = ClockReading(at: moment, in: auckland, localTimeZone: City.newYork.timeZone)

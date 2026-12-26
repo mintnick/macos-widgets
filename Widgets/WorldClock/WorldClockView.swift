@@ -4,6 +4,8 @@ import SwiftUI
 struct WorldClockView: View {
     let date: Date
     let cities: [City]
+    var hourStyle = HourStyle.twentyFour
+    var labelStyle = LabelStyle.name
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,14 +20,16 @@ struct WorldClockView: View {
     }
 
     private func row(for city: City) -> some View {
-        let reading = ClockReading(at: date, in: city.timeZone)
+        let reading = ClockReading(at: date, in: city.timeZone, style: hourStyle)
+        let day = reading.dayOffset == 0 ? "" : reading.dayOffset > 0 ? "明天" : "昨天"
+        let detail = day + (reading.halfOfDay ?? "")
         return HStack(spacing: 6) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(city.name)
+                Text(labelStyle == .name ? city.name : city.code(at: date))
                     .font(.system(size: 13, weight: .medium))
                     .minimumScaleFactor(0.7)
-                if reading.dayOffset != 0 {
-                    Text(reading.dayOffset > 0 ? "明天" : "昨天")
+                if !detail.isEmpty {
+                    Text(detail)
                         .font(.system(size: 9))
                         .foregroundStyle(.secondary)
                 }

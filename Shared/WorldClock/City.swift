@@ -90,6 +90,49 @@ enum City: String, CaseIterable, Sendable {
         }
     }
 
+    /// The time zone's usual abbreviation, which changes with daylight saving: "NZDT", "EST".
+    /// Listed here because the system only gives "GMT+8" for most of them.
+    func code(at date: Date, localTimeZone: TimeZone = .current) -> String {
+        if self == .local {
+            let city = City(rawValue: localTimeZone.identifier)
+            return city?.code(at: date) ?? localTimeZone.abbreviation(for: date) ?? "GMT"
+        }
+        let isSummer = timeZone.isDaylightSavingTime(for: date)
+        return switch self {
+        case .local: "" // Handled above.
+        case .auckland: isSummer ? "NZDT" : "NZST"
+        case .sydney: isSummer ? "AEDT" : "AEST"
+        case .brisbane: "AEST"
+        case .perth: "AWST"
+        case .tokyo: "JST"
+        case .seoul: "KST"
+        case .beijing, .taipei: "CST"
+        case .hongKong: "HKT"
+        case .singapore: "SGT"
+        case .bangkok: "ICT"
+        case .jakarta: "WIB"
+        case .delhi: "IST"
+        case .dubai: "GST"
+        case .moscow: "MSK"
+        case .istanbul: "TRT"
+        case .cairo, .athens: isSummer ? "EEST" : "EET"
+        case .johannesburg: "SAST"
+        case .berlin, .paris, .rome, .madrid, .amsterdam, .zurich, .stockholm: isSummer ? "CEST" : "CET"
+        case .london: isSummer ? "BST" : "GMT"
+        case .lisbon: isSummer ? "WEST" : "WET"
+        case .utc: "UTC"
+        case .saoPaulo: "BRT"
+        case .newYork, .toronto: isSummer ? "EDT" : "EST"
+        case .chicago: isSummer ? "CDT" : "CST"
+        case .mexicoCity: "CST"
+        case .denver: isSummer ? "MDT" : "MST"
+        case .losAngeles: isSummer ? "PDT" : "PST"
+        // British Columbia stopped changing its clocks in 2026 and calls the result Pacific Time.
+        case .vancouver: "PT"
+        case .honolulu: "HST"
+        }
+    }
+
     /// The city saved in a widget's configuration, by name or by time zone identifier.
     init?(configured text: String) {
         guard let city = City(rawValue: text) ?? City.allCases.first(where: { $0.name == text }) else {
