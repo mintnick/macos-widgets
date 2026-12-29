@@ -30,8 +30,8 @@ struct UsageTests {
         Current week (all models): 2% used · resets Jan 1 at 7pm (Pacific/Auckland)
         """
         let result = snapshot(text)
-        #expect(try result?.fiveHour.resets == Date("2026-12-25T11:30:00Z", strategy: .iso8601))
-        #expect(try result?.weekly.resets == Date("2027-01-01T06:00:00Z", strategy: .iso8601))
+        #expect(try result?.fiveHour?.resets == Date("2026-12-25T11:30:00Z", strategy: .iso8601))
+        #expect(try result?.weekly?.resets == Date("2027-01-01T06:00:00Z", strategy: .iso8601))
     }
 
     @Test func resetTimeIsOptional() {
@@ -47,7 +47,7 @@ struct UsageTests {
         Current week (Opus only): 80% used
         Current week (all models): 12% used
         """
-        #expect(snapshot(text)?.weekly.percentUsed == 12)
+        #expect(snapshot(text)?.weekly?.percentUsed == 12)
     }
 
     @Test func rejectsMissingWindow() {
@@ -57,10 +57,39 @@ struct UsageTests {
 
     @Test func reportsCommandErrors() {
         #expect(throws: UsageError.commandFailed("Not logged in")) {
-            try UsageClient.decode(Data(#"{"is_error":true,"result":"Not logged in"}"#.utf8))
+            try ClaudeUsageClient.decode(Data(#"{"is_error":true,"result":"Not logged in"}"#.utf8))
         }
         #expect(throws: UsageError.unexpectedOutput) {
-            try UsageClient.decode(Data("not json".utf8))
+            try ClaudeUsageClient.decode(Data("not json".utf8))
+        }
+    }
+
+    @Test func readsChatGPTLimitsByLength() throws {
+        let answer = """
+        {"id":1,"result":{"rateLimits":{
+          "primary":{"usedPercent":81,"windowDurationMins":300,"resetsAt":1798537633},
+          "secondary":{"usedPercent":21,"windowDurationMins":10080,"resetsAt":1799106380}}}}
+        """
+        #expect(try ChatGPTUsageClient.decode(Data(answer.utf8)) == UsageSnapshot(
+            fiveHour: .init(percentUsed: 81, resets: Date(timeIntervalSince1970: 1_798_537_633)),
+            weekly: .init(percentUsed: 21, resets: Date(timeIntervalSince1970: 1_799_106_380))))
+
+        let weeklyOnly = """
+        {"id":1,"result":{"rateLimits":{
+          "primary":{"usedPercent":5,"windowDurationMins":10080,"resetsAt":null},"secondary":null}}}
+        """
+        #expect(try ChatGPTUsageClient.decode(Data(weeklyOnly.utf8)) == UsageSnapshot(
+            fiveHour: nil, weekly: .init(percentUsed: 5)))
+    }
+
+    @Test func skipsOtherChatGPTMessagesAndReportsErrors() throws {
+        #expect(try ChatGPTUsageClient.decode(Data(#"{"method":"skills/changed","params":{}}"#.utf8)) == nil)
+        #expect(try ChatGPTUsageClient.decode(Data(#"{"id":0,"result":{}}"#.utf8)) == nil)
+        #expect(throws: UsageError.commandFailed("not signed in")) {
+            try ChatGPTUsageClient.decode(Data(#"{"id":1,"error":{"code":1,"message":"not signed in"}}"#.utf8))
+        }
+        #expect(throws: UsageError.unexpectedOutput) {
+            try ChatGPTUsageClient.decode(Data(#"{"id":1,"result":{}}"#.utf8))
         }
     }
 

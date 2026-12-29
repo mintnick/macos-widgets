@@ -1,17 +1,17 @@
 import Foundation
 
 enum UsageError: LocalizedError, Equatable {
-    case claudeNotFound
+    case notInstalled(String)
     case timedOut
     case commandFailed(String)
     case unexpectedOutput
 
     var errorDescription: String? {
         switch self {
-        case .claudeNotFound: "找不到 claude 命令，请先安装 Claude Code"
+        case .notInstalled(let name): "找不到 \(name)，请先安装"
         case .timedOut: "查询超时"
         case .commandFailed(let message): "查询失败：\(message)"
-        case .unexpectedOutput: "无法识别 claude 返回的用量信息"
+        case .unexpectedOutput: "无法识别返回的用量信息"
         }
     }
 }
@@ -19,7 +19,7 @@ enum UsageError: LocalizedError, Equatable {
 /// Reads plan usage by running the installed `claude` binary. Claude Code does its
 /// own authentication, so this app never touches the account's credentials.
 /// `/usage` is a local command: it makes no model request and uses no tokens.
-struct UsageClient: Sendable {
+struct ClaudeUsageClient: Sendable {
     private struct Response: Decodable {
         var is_error: Bool
         var result: String?
@@ -69,7 +69,7 @@ struct UsageClient: Sendable {
     }
 
     private static func run(timeout: TimeInterval) throws -> Data {
-        guard let claude = locateClaude() else { throw UsageError.claudeNotFound }
+        guard let claude = locateClaude() else { throw UsageError.notInstalled("Claude Code") }
 
         // A fixed, empty folder keeps project settings and CLAUDE.md files out of the query.
         let folder = URL.applicationSupportDirectory.appending(path: "MacWidgets/ClaudeUsage", directoryHint: .isDirectory)

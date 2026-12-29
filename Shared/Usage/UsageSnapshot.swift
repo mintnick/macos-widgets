@@ -1,18 +1,19 @@
 import Foundation
 
-/// Plan usage as reported by Claude Code's `/usage` command.
+/// Plan usage of one service.
 struct UsageSnapshot: Codable, Equatable, Sendable {
     struct Window: Codable, Equatable, Sendable {
         var percentUsed: Int
         var resets: Date?
     }
 
-    var fiveHour: Window
-    var weekly: Window
+    /// Nil when the plan has no such limit.
+    var fiveHour: Window?
+    var weekly: Window?
 }
 
 extension UsageSnapshot {
-    /// Parses lines such as
+    /// Parses the output of Claude Code's `/usage` command, with lines such as
     /// `Current session: 3% used · 18m of 5h · resets Dec 25 at 6:50pm (Pacific/Auckland)`.
     /// Returns nil unless both windows are present, so a wording change shows up
     /// as an error instead of a wrong number.

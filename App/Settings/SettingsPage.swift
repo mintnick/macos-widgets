@@ -1,6 +1,6 @@
 /// The tabs of the settings window, in order: one for the app, then one per tool.
 enum SettingsPage: String, CaseIterable {
-    case general, translate, worldClock, usMarket, claudeUsage
+    case general, translate, worldClock, usMarket, usage
 
     var title: String {
         switch self {
@@ -8,7 +8,7 @@ enum SettingsPage: String, CaseIterable {
         case .translate: "翻译"
         case .worldClock: "世界时钟"
         case .usMarket: "美股时钟"
-        case .claudeUsage: "Claude 用量"
+        case .usage: "AI 用量"
         }
     }
 
@@ -18,7 +18,7 @@ enum SettingsPage: String, CaseIterable {
         case .translate: "translate"
         case .worldClock: "globe"
         case .usMarket: "chart.line.uptrend.xyaxis"
-        case .claudeUsage: "gauge.with.dots.needle.33percent"
+        case .usage: "gauge.with.dots.needle.33percent"
         }
     }
 
@@ -28,7 +28,7 @@ enum SettingsPage: String, CaseIterable {
         case .general, .translate: nil
         case .worldClock: "WorldClock"
         case .usMarket: "USMarket"
-        case .claudeUsage: UsageReport.widgetKind
+        case .usage: UsageReport.widgetKind
         }
     }
 

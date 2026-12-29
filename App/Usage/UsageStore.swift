@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import WidgetKit
 
-/// Queries Claude usage for the desktop widget.
+/// Queries Claude and ChatGPT usage for the desktop widget.
 @MainActor
 @Observable
 final class UsageStore {
@@ -10,7 +10,7 @@ final class UsageStore {
     /// Refresh only when asked to.
     static let manualOnly = 0
 
-    private(set) var report = UsageReport.load()
+    private(set) var reports = UsageReport.loadAll()
     private(set) var isRefreshing = false
 
     var refreshMinutes: Int {
@@ -22,7 +22,6 @@ final class UsageStore {
     }
 
     private static let refreshMinutesKey = "claudeUsage.refreshMinutes"
-    private let client = UsageClient()
     private var polling: Task<Void, Never>?
 
     init() {
@@ -36,9 +35,16 @@ final class UsageStore {
         isRefreshing = true
         defer { isRefreshing = false }
 
-        var new = report ?? UsageReport(attempted: .now)
+        async let claude: Void = update(.claude) { try await ClaudeUsageClient().fetch() }
+        async let chatGPT: Void = update(.chatGPT) { try await ChatGPTUsageClient().fetch() }
+        _ = await (claude, chatGPT)
+        WidgetCenter.shared.reloadTimelines(ofKind: UsageReport.widgetKind)
+    }
+
+    private func update(_ service: UsageService, fetch: @Sendable () async throws -> UsageSnapshot) async {
+        var new = reports[service] ?? UsageReport(attempted: .now)
         do {
-            new.snapshot = try await client.fetch()
+            new.snapshot = try await fetch()
             new.updated = .now
             new.errorMessage = nil
         } catch {
@@ -46,12 +52,11 @@ final class UsageStore {
         }
         new.attempted = .now
         do {
-            try new.save()
+            try new.save(to: UsageReport.file(for: service))
         } catch {
             new.errorMessage = "无法保存用量：\(error.localizedDescription)"
         }
-        report = new
-        WidgetCenter.shared.reloadTimelines(ofKind: UsageReport.widgetKind)
+        reports[service] = new
     }
 
     private func restartPolling() {
@@ -63,7 +68,7 @@ final class UsageStore {
             while !Task.isCancelled {
                 await self?.refresh()
                 // Try once more soon: right after waking, the network may not be up yet.
-                let failed = self?.report?.errorMessage != nil
+                let failed = self?.reports.values.contains { $0.errorMessage != nil } ?? false
                 try? await Task.sleep(for: failed && !failedBefore ? .seconds(60) : interval)
                 failedBefore = failed
             }

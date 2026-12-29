@@ -7,6 +7,6 @@ struct MacWidgetsBundle: WidgetBundle {
     var body: some Widget {
         WorldClockWidget()
         USMarketWidget()
-        ClaudeUsageWidget()
+        UsageWidget()
     }
 }

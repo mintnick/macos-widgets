@@ -15,7 +15,7 @@ struct GeneralSettings: View {
                 Button("退出") { NSApplication.shared.terminate(nil) }
             } label: {
                 Text("MacWidgets 正在后台运行")
-                Text("退出后，菜单栏项目会消失，Claude 用量会停止更新，两个时钟不受影响。")
+                Text("退出后，菜单栏项目会消失，AI 用量会停止更新，两个时钟不受影响。")
             }
         }
     }
