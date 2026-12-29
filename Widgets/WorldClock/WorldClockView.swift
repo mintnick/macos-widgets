@@ -38,6 +38,9 @@ struct WorldClockView: View {
             Text(reading.time)
                 .font(.system(size: 25, weight: .semibold, design: .rounded))
                 .monospacedDigit()
+                // Only the digits that change move; by default the whole time fades out and in.
+                .contentTransition(.numericText())
+                .animation(.smooth(duration: 0.5), value: reading.time)
                 .fixedSize()
         }
         .lineLimit(1)

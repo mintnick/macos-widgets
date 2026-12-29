@@ -12,6 +12,7 @@ struct USMarketView: View {
 
     var body: some View {
         let period = schedule.period(at: date)
+        let minutesLeft = period.minutesLeft(at: date)
 
         VStack(alignment: .leading, spacing: 0) {
             HStack {
@@ -22,9 +23,12 @@ struct USMarketView: View {
             .font(.system(size: 12, weight: .semibold, design: .rounded))
 
             Spacer(minLength: 0)
-            countdown(minutes: period.minutesLeft(at: date))
+            countdown(minutes: minutesLeft)
                 .foregroundStyle(.white)
                 .minimumScaleFactor(0.7)
+                // Only the digits that change move; by default the whole line fades out and in.
+                .contentTransition(.numericText(countsDown: true))
+                .animation(.smooth(duration: 0.5), value: minutesLeft)
             milestone(schedule.milestone(ending: period))
                 .font(.system(size: 20, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
