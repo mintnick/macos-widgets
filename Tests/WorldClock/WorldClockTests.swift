@@ -50,6 +50,17 @@ struct WorldClockTests {
         #expect(City.local.code(at: january, localTimeZone: nepal) == "GMT+5:45")
     }
 
+    @Test func showsOffsetFromUTC() throws {
+        let january = try date("2027-01-15T12:00:00Z")
+        let july = try date("2027-07-15T12:00:00Z")
+        #expect(City.utc.utcOffset(at: january) == "+0")
+        #expect(City.auckland.utcOffset(at: january) == "+13")
+        #expect(City.auckland.utcOffset(at: july) == "+12")
+        #expect(City.newYork.utcOffset(at: january) == "−5")
+        #expect(City.newYork.utcOffset(at: july) == "−4")
+        #expect(City.delhi.utcOffset(at: january) == "+5:30")
+    }
+
     @Test func dayOffsetCrossesYearEnd() throws {
         let moment = try date("2026-12-31T12:00:00Z")
         let ahead = ClockReading(at: moment, in: auckland, localTimeZone: City.newYork.timeZone)

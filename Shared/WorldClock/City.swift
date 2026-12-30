@@ -133,6 +133,13 @@ enum City: String, CaseIterable, Sendable {
         }
     }
 
+    /// Hours ahead of or behind UTC, daylight saving included: "+13", "−5", "+5:30".
+    func utcOffset(at date: Date) -> String {
+        let minutes = timeZone.secondsFromGMT(for: date) / 60
+        let (hours, rest) = abs(minutes).quotientAndRemainder(dividingBy: 60)
+        return (minutes < 0 ? "−" : "+") + "\(hours)" + (rest == 0 ? "" : String(format: ":%02d", rest))
+    }
+
     /// The city saved in a widget's configuration, by name or by time zone identifier.
     init?(configured text: String) {
         guard let city = City(rawValue: text) ?? City.allCases.first(where: { $0.name == text }) else {

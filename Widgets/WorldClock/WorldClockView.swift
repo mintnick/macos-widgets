@@ -23,15 +23,31 @@ struct WorldClockView: View {
         let reading = ClockReading(at: date, in: city.timeZone, style: hourStyle)
         let day = reading.dayOffset == 0 ? "" : reading.dayOffset > 0 ? "明天" : "昨天"
         let detail = day + (reading.halfOfDay ?? "")
-        return HStack(spacing: 6) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(labelStyle == .name ? city.name : city.code(at: date))
-                    .font(.system(size: 13, weight: .medium))
-                    .minimumScaleFactor(0.7)
-                if !detail.isEmpty {
-                    Text(detail)
-                        .font(.system(size: 9))
-                        .foregroundStyle(.secondary)
+        let name = Text(labelStyle == .name ? city.name : city.code(at: date))
+            .font(.system(size: 13, weight: .medium))
+        let offset = Text(city.utcOffset(at: date))
+            .font(.system(size: 9, weight: .medium, design: .monospaced))
+            .foregroundStyle(.secondary)
+        return HStack(spacing: 3) {
+            // A long name leaves no room beside it, so the offset moves to the line below.
+            ViewThatFits(in: .horizontal) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        name
+                        offset
+                    }
+                    if !detail.isEmpty {
+                        smallText(detail)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    name.minimumScaleFactor(0.7)
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        if !detail.isEmpty {
+                            smallText(detail)
+                        }
+                        offset
+                    }
                 }
             }
             Spacer(minLength: 0)
@@ -45,5 +61,11 @@ struct WorldClockView: View {
         }
         .lineLimit(1)
         .accessibilityElement(children: .combine)
+    }
+
+    private func smallText(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 9))
+            .foregroundStyle(.secondary)
     }
 }
