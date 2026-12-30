@@ -36,7 +36,7 @@ struct RideEntry: TimelineEntry {
             place: [saved.place.name, saved.place.country].compactMap(\.self).joined(separator: " · "),
             today: RideAdvice(day: 0, at: date, forecast: saved.forecast),
             tomorrow: RideAdvice(day: 1, at: date, forecast: saved.forecast),
-            isStale: date.timeIntervalSince(saved.fetched) > 3 * 60 * 60))
+            isStale: date.timeIntervalSince(saved.fetched) > 12 * 60 * 60))
     }
 }
 
@@ -50,28 +50,29 @@ struct RideProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> RideEntry { Self.sample }
 
     func snapshot(for configuration: RideIntent, in context: Context) async -> RideEntry {
-        context.isPreview ? Self.sample : await entries(for: configuration, from: .now)[0]
+        context.isPreview ? Self.sample : await entries(for: configuration, from: .now).entries[0]
     }
 
-    /// Redraws on the hour, as hours of today pass, and asks for a new forecast every hour.
+    /// Asks for a new forecast every eight hours, or after one hour if this one couldn't be read.
+    /// In between, it redraws as hours of today pass.
     func timeline(for configuration: RideIntent, in context: Context) async -> Timeline<RideEntry> {
         let now = Date.now
-        return Timeline(
-            entries: await entries(for: configuration, from: now), policy: .after(now.addingTimeInterval(60 * 60)))
+        let (entries, isFresh) = await entries(for: configuration, from: now)
+        return Timeline(entries: entries, policy: .after(now.addingTimeInterval((isFresh ? 8 : 1) * 60 * 60)))
     }
 
     /// A day's worth, so a late reload doesn't leave yesterday's advice on screen.
-    private func entries(for configuration: RideIntent, from now: Date) async -> [RideEntry] {
+    private func entries(for configuration: RideIntent, from now: Date) async -> (entries: [RideEntry], isFresh: Bool) {
         let city = configuration.city.trimmingCharacters(in: .whitespacesAndNewlines)
         switch await RideForecastStore.current(for: city.isEmpty ? RidePlace.auckland.name : city) {
-        case .unknownPlace: return [RideEntry(date: now, content: .message("找不到「\(city)」"))]
-        case .failed: return [RideEntry(date: now, content: .message("无法读取天气"))]
+        case .unknownPlace: return ([RideEntry(date: now, content: .message("找不到「\(city)」"))], true)
+        case .failed: return ([RideEntry(date: now, content: .message("无法读取天气"))], false)
         case .forecast(let saved):
             // Quarter hours, as some time zones are not whole hours from UTC.
             let quarter = 15.0 * 60
             let next = (now.timeIntervalSince1970 / quarter).rounded(.down) * quarter + quarter
             let dates = [now] + (0..<96).map { Date(timeIntervalSince1970: next + Double($0) * quarter) }
-            return dates.map { RideEntry(date: $0, saved: saved) }
+            return (dates.map { RideEntry(date: $0, saved: saved) }, saved.fetched >= now)
         }
     }
 }

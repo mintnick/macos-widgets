@@ -19,7 +19,7 @@ struct RideSettings: View {
                 Link("打开网页", destination: URL(string: "https://open-meteo.com/")!)
             } label: {
                 Text("天气数据")
-                Text("来自 Open-Meteo，大约每小时更新一次。")
+                Text("来自 Open-Meteo，大约每 8 小时更新一次。")
             }
         }
         DesktopWidgetSection(kind: SettingsPage.ride.widgetKind!)
