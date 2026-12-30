@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Four rows: city on the left, time on the right.
+/// Three rows: city and its offset from UTC on the left, time on the right.
 struct WorldClockView: View {
     let date: Date
     let cities: [City]
@@ -22,37 +22,26 @@ struct WorldClockView: View {
     private func row(for city: City) -> some View {
         let reading = ClockReading(at: date, in: city.timeZone, style: hourStyle)
         let day = reading.dayOffset == 0 ? "" : reading.dayOffset > 0 ? "明天" : "昨天"
-        let name = Text(labelStyle == .name ? city.name : city.code(at: date))
-            .font(.system(size: 13, weight: .medium))
-        let offset = Text(city.utcOffset(at: date))
-            .font(.system(size: 9, weight: .medium, design: .monospaced))
-            .foregroundStyle(.secondary)
-        return HStack(spacing: 3) {
-            // A long name leaves no room beside it, so the offset moves to the line below.
-            ViewThatFits(in: .horizontal) {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        name
-                        offset
-                    }
+        return HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(labelStyle == .name ? city.name : city.code(at: date))
+                    .font(.system(size: 15, weight: .medium))
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(city.utcOffset(at: date))
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
                     if !day.isEmpty {
-                        smallText(day)
+                        Text(day).font(.system(size: 10))
                     }
                 }
-                VStack(alignment: .leading, spacing: 0) {
-                    name.minimumScaleFactor(0.7)
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        if !day.isEmpty {
-                            smallText(day)
-                        }
-                        offset
-                    }
-                }
+                .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
+            // Long names shrink rather than lose their last characters.
+            .minimumScaleFactor(0.5)
+            Spacer(minLength: 4)
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(reading.time)
-                    .font(.system(size: 25, weight: .semibold, design: .rounded))
+                    // Smaller on a 12-hour clock, to make room for AM or PM.
+                    .font(.system(size: hourStyle == .twelve ? 26 : 29, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     // Only the digits that change move; by default the whole time fades out and in.
                     .contentTransition(.numericText())
@@ -68,11 +57,5 @@ struct WorldClockView: View {
         }
         .lineLimit(1)
         .accessibilityElement(children: .combine)
-    }
-
-    private func smallText(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 9))
-            .foregroundStyle(.secondary)
     }
 }

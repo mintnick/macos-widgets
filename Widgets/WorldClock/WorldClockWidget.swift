@@ -11,7 +11,7 @@ struct WorldClockWidget: Widget {
                 .containerBackground(.background, for: .widget)
         }
         .configurationDisplayName("世界时钟")
-        .description("四个城市的时间，可选 12 或 24 小时制。")
+        .description("三个城市的时间，可选 12 或 24 小时制。")
         .supportedFamilies([.systemSmall])
         .contentMarginsDisabled()
     }
