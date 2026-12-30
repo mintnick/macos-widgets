@@ -28,6 +28,7 @@ struct WorldClockView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(labelStyle == .name ? city.name : city.code(at: date))
                     .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(nameColor(secondsAhead: city.secondsAhead(at: date)))
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(city.utcOffset(at: date))
                         .font(.system(size: 11, weight: .medium, design: .monospaced))
@@ -45,7 +46,6 @@ struct WorldClockView: View {
                     // Smaller on a 12-hour clock, to make room for AM or PM.
                     .font(.system(size: hourStyle == .twelve ? 26 : 29, weight: .semibold, design: .rounded))
                     .monospacedDigit()
-                    .foregroundStyle(timeColor(secondsAhead: city.secondsAhead(at: date)))
                     // Only the digits that change move; by default the whole time fades out and in.
                     .contentTransition(.numericText())
                     .animation(.smooth(duration: 0.5), value: reading.time)
@@ -63,7 +63,7 @@ struct WorldClockView: View {
     }
 
     /// Green ahead of the Mac's own time, red behind it. Darker on a light background, to stay readable.
-    private func timeColor(secondsAhead: Int) -> Color {
+    private func nameColor(secondsAhead: Int) -> Color {
         if secondsAhead == 0 { return .primary }
         let color: Color = secondsAhead > 0 ? .green : .red
         return colorScheme == .dark ? color : color.mix(with: .black, by: 0.2)
