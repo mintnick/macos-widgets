@@ -38,7 +38,7 @@ app 平时在后台运行，只有设置窗口打开时才显示 Dock 图标、�
 
 <img src="docs/screenshots/us-market.png" width="170" alt="美股时钟截图">
 
-小号组件，用文字显示离下一次开盘或收盘还有多久，下面是当前交易日的进度条，分夜盘、盘前、盘中、盘后四段。交易日从前一晚 21:00（纽约时间）的夜盘开始；非交易日进度条变灰。
+小号组件，用文字显示离下一次开盘或收盘还有多久，日期是所属交易日，下面是当前交易日的进度条，分夜盘、盘前、盘中、盘后四段。交易日从前一晚 21:00（纽约时间）的夜盘开始；非交易日进度条变灰。
 
 - 时段按 Nasdaq / NYSE Arca 的 23/5 交易时间，写在 `Shared/USMarket/MarketSchedule.swift`；交易所改时间时改这里。
 - 假期和提前收盘日每 12 小时从 [NYSE 日历](https://www.nyse.com/trade/hours-calendars)读取；读取失败时用上次的结果，再不行就用 `MarketCalendar` 里的规则推算。
