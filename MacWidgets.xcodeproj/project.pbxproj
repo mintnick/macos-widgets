@@ -183,7 +183,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 25;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -204,7 +204,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 25;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -219,6 +219,8 @@
 				ENABLE_APP_SANDBOX = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = MacWidgets;
 				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSLocationUsageDescription = "用来查询所在地的天气，判断今明两天是否适合骑车。";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "用来查询所在地的天气，判断今明两天是否适合骑车。";
 				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.MacWidgets";
 			};
 			name = Debug;
@@ -230,6 +232,8 @@
 				ENABLE_APP_SANDBOX = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = MacWidgets;
 				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSLocationUsageDescription = "用来查询所在地的天气，判断今明两天是否适合骑车。";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "用来查询所在地的天气，判断今明两天是否适合骑车。";
 				PRODUCT_BUNDLE_IDENTIFIER = "local.macos-widgets.MacWidgets";
 			};
 			name = Release;

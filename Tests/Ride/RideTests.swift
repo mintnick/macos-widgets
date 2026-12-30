@@ -76,10 +76,15 @@ struct RideTests {
         #expect(forecast.hours == [.init(start: midnight, rain: 0.5, rainChance: 40, wind: 12, gust: 25)])
     }
 
-    @Test func parsesPlaceSearch() throws {
-        let json = #"{"results":[{"name":"惠灵顿","country":"新西兰","latitude":-41.28664,"longitude":174.77557}]}"#
-        #expect(try RidePlace.parseSearch(Data(json.utf8))
-            == RidePlace(name: "惠灵顿", country: "新西兰", latitude: -41.28664, longitude: 174.77557))
-        #expect(try RidePlace.parseSearch(Data(#"{"generationtime_ms":0.1}"#.utf8)) == nil)
+    @Test func placesAreRoundedAndSurviveSaving() throws {
+        let place = RidePlace(city: "惠灵顿", latitude: -41.28664, longitude: 174.77557)
+        #expect(place.latitude == -41.29 && place.longitude == 174.78)
+        #expect(place.isSameSpot(as: RidePlace(city: nil, latitude: -41.29, longitude: 174.78)))
+
+        let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID())/place.json")
+        defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        #expect(RidePlace.load(from: file) == nil)
+        try place.save(to: file)
+        #expect(RidePlace.load(from: file) == place)
     }
 }

@@ -1,11 +1,21 @@
 import SwiftUI
 
 struct RideSettings: View {
+    let locator: RideLocator
+
     var body: some View {
         Section {
-            LabeledContent {} label: {
-                Text("选择城市")
-                Text("右键点桌面上的骑行天气，选「编辑“骑行天气”」，输入城市名。")
+            LabeledContent {
+                Button("重新定位") { locator.locate() }
+            } label: {
+                Text("所在地：\(locator.place.map { $0.city ?? "当前位置" } ?? "未知")")
+                if let message = locator.errorMessage {
+                    Text(message).foregroundStyle(.red)
+                } else {
+                    Text("打开 app 和唤醒 Mac 时自动更新。")
+                }
+                Link("定位权限设置", destination: URL(
+                    string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices")!)
             }
             LabeledContent {} label: {
                 Text("判断标准")

@@ -1,26 +1,37 @@
 import Foundation
 
-/// Where the forecast is for.
+/// Where the Mac is, saved by the app for the desktop widget.
 struct RidePlace: Codable, Equatable, Sendable {
-    let name: String
-    let country: String?
+    /// Nil when the name couldn't be looked up.
+    let city: String?
+    /// Rounded to about a kilometre: enough for a forecast, without giving away an address.
     let latitude: Double
     let longitude: Double
 
-    /// Built in, because searching for "奥克兰" only finds Oakland in the United States.
-    static let auckland = RidePlace(name: "奥克兰", country: "新西兰", latitude: -36.8485, longitude: 174.7635)
-
-    static func searchURL(for name: String) -> URL {
-        var url = URLComponents(string: "https://geocoding-api.open-meteo.com/v1/search")!
-        url.queryItems = [
-            .init(name: "name", value: name), .init(name: "count", value: "1"), .init(name: "language", value: "zh"),
-        ]
-        return url.url!
+    init(city: String?, latitude: Double, longitude: Double) {
+        self.city = city
+        self.latitude = (latitude * 100).rounded() / 100
+        self.longitude = (longitude * 100).rounded() / 100
     }
 
-    /// The best match, or nil when there is none.
-    static func parseSearch(_ data: Data) throws -> RidePlace? {
-        struct Response: Decodable { let results: [RidePlace]? }
-        return try JSONDecoder().decode(Response.self, from: data).results?.first
+    func isSameSpot(as other: RidePlace) -> Bool {
+        latitude == other.latitude && longitude == other.longitude
+    }
+
+    /// In the real home folder, which isn't what a sandboxed process gets from `FileManager`.
+    /// The widget is allowed to read this folder in `WidgetExtension.entitlements`.
+    static var file: URL {
+        let home = getpwuid(getuid()).map { String(cString: $0.pointee.pw_dir) } ?? NSHomeDirectory()
+        return URL(filePath: home).appending(path: "Library/Application Support/MacWidgets/ride-place.json")
+    }
+
+    static func load(from file: URL = file) -> RidePlace? {
+        (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(RidePlace.self, from: $0) }
+    }
+
+    func save(to file: URL = file) throws {
+        try FileManager.default.createDirectory(
+            at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(self).write(to: file, options: .atomic)
     }
 }

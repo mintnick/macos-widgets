@@ -1,45 +1,40 @@
 import SwiftUI
 
-/// Today above tomorrow: whether to ride, then the rain and wind behind it.
+/// Today above tomorrow: whether to ride, then the rain and wind behind it. The top line has the city
+/// and anything that went wrong.
 struct RideView: View {
-    enum Content: Sendable {
-        case advice(place: String, today: RideAdvice, tomorrow: RideAdvice, isStale: Bool)
-        case message(String)
-    }
-
     @Environment(\.colorScheme) private var colorScheme
 
-    let content: Content
+    let city: String?
+    let problem: String?
+    let today: RideAdvice
+    let tomorrow: RideAdvice
 
     var body: some View {
-        switch content {
-        case .message(let message):
-            Text(message)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(14)
-        case .advice(let place, let today, let tomorrow, let isStale):
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 4) {
-                    Text(place)
-                    Spacer(minLength: 0)
-                    if isStale {
-                        Label("数据较旧", systemImage: "exclamationmark.circle.fill").foregroundStyle(red)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                if let city { Text(city) }
+                Spacer(minLength: 0)
+                if let problem {
+                    HStack(spacing: 3) {
+                        Image(systemName: "exclamationmark.circle.fill")
+                        Text(problem)
                     }
+                    .foregroundStyle(red)
+                    .layoutPriority(1)
                 }
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
-                Spacer(minLength: 4)
-                row("今天", today)
-                Spacer(minLength: 4)
-                row("明天", tomorrow)
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(.secondary)
+            Spacer(minLength: 4)
+            row("今天", today)
+            Spacer(minLength: 4)
+            row("明天", tomorrow)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
     }
 
     private func row(_ day: String, _ advice: RideAdvice) -> some View {
@@ -54,7 +49,7 @@ struct RideView: View {
             case .over:
                 detail("\(RideLimits.ridingHours.upperBound) 点后不再判断", isProblem: false)
             case .unknown:
-                detail("预报不完整", isProblem: false)
+                detail("没有完整的预报", isProblem: false)
             case .known(let ride):
                 detail(ride.rainText, isProblem: ride.isWet)
                 detail(ride.windText, isProblem: ride.isWindy)

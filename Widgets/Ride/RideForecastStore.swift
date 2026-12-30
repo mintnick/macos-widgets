@@ -8,32 +8,20 @@ enum RideForecastStore {
         let fetched: Date
     }
 
-    enum Result: Sendable {
-        case forecast(Saved)
-        case unknownPlace
-        case failed
-    }
+    private static let key = "rideForecast"
 
-    static func current(for query: String) async -> Result {
-        // Each widget can have its own city.
-        let key = "rideForecast.\(query)"
-        let saved = UserDefaults.standard.data(forKey: key)
-            .flatMap { try? JSONDecoder().decode(Saved.self, from: $0) }
+    /// When reading fails, `isFresh` is false and the last forecast is returned if it was for the same spot.
+    static func current(for place: RidePlace) async -> (saved: Saved?, isFresh: Bool) {
         do {
-            guard let place = try await place(for: query, saved: saved) else { return .unknownPlace }
             let forecast = try RideForecast.parse(await fetch(RideForecast.url(for: place)))
             let new = Saved(place: place, forecast: forecast, fetched: .now)
             if let data = try? JSONEncoder().encode(new) { UserDefaults.standard.set(data, forKey: key) }
-            return .forecast(new)
+            return (new, true)
         } catch {
-            return saved.map(Result.forecast) ?? .failed
+            let saved = UserDefaults.standard.data(forKey: key)
+                .flatMap { try? JSONDecoder().decode(Saved.self, from: $0) }
+            return (saved.flatMap { $0.place.isSameSpot(as: place) ? $0 : nil }, false)
         }
-    }
-
-    private static func place(for query: String, saved: Saved?) async throws -> RidePlace? {
-        if query == RidePlace.auckland.name { return .auckland }
-        if let saved { return saved.place }
-        return try RidePlace.parseSearch(await fetch(RidePlace.searchURL(for: query)))
     }
 
     private static func fetch(_ url: URL) async throws -> Data {

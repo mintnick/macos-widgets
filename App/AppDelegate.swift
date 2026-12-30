@@ -7,6 +7,7 @@ import WidgetKit
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let usage = UsageStore()
     let translate = TranslateStore()
+    let rideLocator = RideLocator()
     private var settingsWindow: NSWindow?
     private var settingsTabs: SettingsTabs?
 
@@ -68,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case .translate: AnyView(TranslateSettings(store: translate))
         case .worldClock: AnyView(WorldClockSettings())
         case .usMarket: AnyView(USMarketSettings())
-        case .ride: AnyView(RideSettings())
+        case .ride: AnyView(RideSettings(locator: rideLocator))
         case .usage: AnyView(UsageSettings(store: usage))
         }
     }
