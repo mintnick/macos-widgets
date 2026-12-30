@@ -4,7 +4,7 @@ import Foundation
 struct ClockReading: Equatable, Sendable {
     /// "13:05", or "1:05" on a 12-hour clock. Follows the widget's option, not the system setting.
     let time: String
-    /// "上午" or "下午" on a 12-hour clock.
+    /// "AM" or "PM" on a 12-hour clock.
     let halfOfDay: String?
     /// Calendar days ahead of (+) or behind (−) the Mac's own date.
     let dayOffset: Int
@@ -20,7 +20,7 @@ struct ClockReading: Equatable, Sendable {
             halfOfDay = nil
         case .twelve:
             time = String(format: "%d:%02d", (hour + 11) % 12 + 1, minute)
-            halfOfDay = hour < 12 ? "上午" : "下午"
+            halfOfDay = hour < 12 ? "AM" : "PM"
         }
 
         calendar.timeZone = localTimeZone

@@ -22,7 +22,6 @@ struct WorldClockView: View {
     private func row(for city: City) -> some View {
         let reading = ClockReading(at: date, in: city.timeZone, style: hourStyle)
         let day = reading.dayOffset == 0 ? "" : reading.dayOffset > 0 ? "明天" : "昨天"
-        let detail = day + (reading.halfOfDay ?? "")
         let name = Text(labelStyle == .name ? city.name : city.code(at: date))
             .font(.system(size: 13, weight: .medium))
         let offset = Text(city.utcOffset(at: date))
@@ -36,28 +35,36 @@ struct WorldClockView: View {
                         name
                         offset
                     }
-                    if !detail.isEmpty {
-                        smallText(detail)
+                    if !day.isEmpty {
+                        smallText(day)
                     }
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     name.minimumScaleFactor(0.7)
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        if !detail.isEmpty {
-                            smallText(detail)
+                        if !day.isEmpty {
+                            smallText(day)
                         }
                         offset
                     }
                 }
             }
             Spacer(minLength: 0)
-            Text(reading.time)
-                .font(.system(size: 25, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-                // Only the digits that change move; by default the whole time fades out and in.
-                .contentTransition(.numericText())
-                .animation(.smooth(duration: 0.5), value: reading.time)
-                .fixedSize()
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(reading.time)
+                    .font(.system(size: 25, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    // Only the digits that change move; by default the whole time fades out and in.
+                    .contentTransition(.numericText())
+                    .animation(.smooth(duration: 0.5), value: reading.time)
+                if let halfOfDay = reading.halfOfDay {
+                    // Monospaced, so the digits line up whether it is AM or PM.
+                    Text(halfOfDay)
+                        .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .fixedSize()
         }
         .lineLimit(1)
         .accessibilityElement(children: .combine)

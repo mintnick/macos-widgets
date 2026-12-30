@@ -28,7 +28,7 @@ struct WorldClockTests {
             ClockReading(at: try date(iso), in: .gmt, style: .twelve, localTimeZone: .gmt)
         }
         for (hour, time, half) in [
-            ("00", "12:05", "上午"), ("09", "9:05", "上午"), ("12", "12:05", "下午"), ("23", "11:05", "下午"),
+            ("00", "12:05", "AM"), ("09", "9:05", "AM"), ("12", "12:05", "PM"), ("23", "11:05", "PM"),
         ] {
             let result = try reading("2026-12-26T\(hour):05:00Z")
             #expect(result.time == time)
