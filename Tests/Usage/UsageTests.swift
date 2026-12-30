@@ -114,7 +114,7 @@ struct UsageTests {
     @Test func redrawsOnlyWhenSomethingChanges() {
         func redraws(_ windows: UsageSnapshot.Window?...) -> [Double] {
             let report = UsageReport(snapshot: .init(fiveHour: windows[0], weekly: windows[1]), attempted: Self.now)
-            return UsageTimeline.redraws(of: [.claude: report], from: Self.now, minutes: 24 * 60)
+            return UsageTimeline.redraws(of: [.claude: report], from: Self.now)
                 .map { $0.timeIntervalSince(Self.now) / 60 }
         }
         func window(resetsIn minutes: Double) -> UsageSnapshot.Window {
@@ -125,10 +125,12 @@ struct UsageTests {
         #expect(redraws(.init(percentUsed: 50, resets: nil), nil) == [0])
         // Every minute in the last hour, and once more when it resets.
         #expect(redraws(window(resetsIn: 3), nil) == [0, 1, 2, 3])
-        // "2 小时后" turns into "1 小时后" below 90 minutes, then counts minutes from 59.
-        #expect(redraws(window(resetsIn: 120), nil) == [0, 31] + (61...120).map(Double.init))
+        // "2 小时后" turns into "1 小时后" below 90 minutes, then counts minutes from 59,
+        // in tens once far enough ahead.
+        #expect(redraws(window(resetsIn: 120), nil) 
+            == [0, 31] + (61..<90).map(Double.init) + [90, 100, 110, 120])
         // Days are rounded, so "6 天后" changes at most once in a day.
-        #expect(redraws(nil, window(resetsIn: 6 * 24 * 60)) == [0, 721])
+        #expect(redraws(nil, window(resetsIn: 6 * 24 * 60)) == [0, 730])
     }
 
     @Test func looksSameWhateverTheTimeOfReading() {

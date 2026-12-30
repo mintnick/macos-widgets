@@ -39,12 +39,12 @@ struct UsageProvider: TimelineProvider {
     }
 
     /// The app reloads the widget when a query brings something new. In between, these entries keep the
-    /// wording up to date for a day. Renewed after six hours, in case a reload was missed.
+    /// wording up to date.
     func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<UsageEntry>) -> Void) {
         let reports = UsageReport.loadAll()
         let now = Date.now
-        let entries = UsageTimeline.redraws(of: reports, from: now, minutes: 24 * 60)
+        let entries = UsageTimeline.redraws(of: reports, from: now)
             .map { UsageEntry(date: $0, reports: reports) }
-        completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(6 * 60 * 60))))
+        completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(UsageTimeline.renewal))))
     }
 }

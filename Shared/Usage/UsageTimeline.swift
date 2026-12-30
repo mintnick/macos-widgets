@@ -2,9 +2,16 @@ import Foundation
 
 /// When the widget needs a new picture.
 enum UsageTimeline {
-    /// `date` itself, then each following minute at which a percentage or the wording changes.
-    /// Drawing is what costs time, and most minutes look the same as the one before.
-    static func redraws(of reports: [UsageService: UsageReport], from date: Date, minutes: Int) -> [Date] {
+    /// The widget asks for a new timeline this often.
+    static let renewal: TimeInterval = 60 * 60
+
+    /// To the minute until some time after the renewal, which can be late. Then every ten minutes for
+    /// the rest of the day, as those are only seen if the renewal never comes.
+    private static let minutes = Array(1..<90) + Array(stride(from: 90, to: 24 * 60, by: 10))
+
+    /// `date` itself, then the moments at which a percentage or the wording has changed.
+    /// Drawing is what costs time, and most moments look the same as the one before.
+    static func redraws(of reports: [UsageService: UsageReport], from date: Date) -> [Date] {
         let windows = UsageService.allCases.flatMap { service in
             [reports[service]?.snapshot?.fiveHour, reports[service]?.snapshot?.weekly].compactMap(\.self)
         }
@@ -15,7 +22,7 @@ enum UsageTimeline {
         }
 
         var shown = content(at: date)
-        return [date] + (1..<max(minutes, 1)).compactMap { minute in
+        return [date] + minutes.compactMap { minute in
             let moment = date.addingTimeInterval(Double(minute) * 60)
             let next = content(at: moment)
             guard next != shown else { return nil }
