@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Three rows: city and its offset from UTC on the left, time on the right.
 struct WorldClockView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     let date: Date
     let cities: [City]
     var hourStyle = HourStyle.twentyFour
@@ -43,6 +45,7 @@ struct WorldClockView: View {
                     // Smaller on a 12-hour clock, to make room for AM or PM.
                     .font(.system(size: hourStyle == .twelve ? 26 : 29, weight: .semibold, design: .rounded))
                     .monospacedDigit()
+                    .foregroundStyle(timeColor(secondsAhead: city.secondsAhead(at: date)))
                     // Only the digits that change move; by default the whole time fades out and in.
                     .contentTransition(.numericText())
                     .animation(.smooth(duration: 0.5), value: reading.time)
@@ -57,5 +60,12 @@ struct WorldClockView: View {
         }
         .lineLimit(1)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Green ahead of the Mac's own time, red behind it. Darker on a light background, to stay readable.
+    private func timeColor(secondsAhead: Int) -> Color {
+        if secondsAhead == 0 { return .primary }
+        let color: Color = secondsAhead > 0 ? .green : .red
+        return colorScheme == .dark ? color : color.mix(with: .black, by: 0.2)
     }
 }

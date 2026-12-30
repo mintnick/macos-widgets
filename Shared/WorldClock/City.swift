@@ -140,6 +140,11 @@ enum City: String, CaseIterable, Sendable {
         return (minutes < 0 ? "−" : "+") + "\(hours)" + (rest == 0 ? "" : String(format: ":%02d", rest))
     }
 
+    /// How far this clock is ahead of (+) or behind (−) the Mac's own, in seconds.
+    func secondsAhead(at date: Date, localTimeZone: TimeZone = .current) -> Int {
+        timeZone.secondsFromGMT(for: date) - localTimeZone.secondsFromGMT(for: date)
+    }
+
     /// The city saved in a widget's configuration, by name or by time zone identifier.
     init?(configured text: String) {
         guard let city = City(rawValue: text) ?? City.allCases.first(where: { $0.name == text }) else {

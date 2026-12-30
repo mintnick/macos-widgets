@@ -61,6 +61,15 @@ struct WorldClockTests {
         #expect(City.delhi.utcOffset(at: january) == "+5:30")
     }
 
+    @Test func comparesWithLocalTime() throws {
+        let january = try date("2027-01-15T12:00:00Z")
+        let tokyo = City.tokyo.timeZone
+        #expect(City.auckland.secondsAhead(at: january, localTimeZone: tokyo) == 4 * 3600)
+        #expect(City.seoul.secondsAhead(at: january, localTimeZone: tokyo) == 0)
+        #expect(City.newYork.secondsAhead(at: january, localTimeZone: tokyo) == -14 * 3600)
+        #expect(City.local.secondsAhead(at: january) == 0)
+    }
+
     @Test func dayOffsetCrossesYearEnd() throws {
         let moment = try date("2026-12-31T12:00:00Z")
         let ahead = ClockReading(at: moment, in: auckland, localTimeZone: City.newYork.timeZone)
