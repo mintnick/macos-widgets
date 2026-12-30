@@ -35,9 +35,16 @@ final class UsageStore {
         isRefreshing = true
         defer { isRefreshing = false }
 
+        let old = reports
         async let claude: Void = update(.claude) { try await ClaudeUsageClient().fetch() }
         async let chatGPT: Void = update(.chatGPT) { try await ChatGPTUsageClient().fetch() }
         _ = await (claude, chatGPT)
+        // Redrawing the widget is the costly part, so only when it would look different.
+        let isUnchanged = UsageService.allCases.allSatisfy { service in
+            guard let before = old[service], let after = reports[service] else { return false }
+            return after.looksSame(as: before)
+        }
+        guard !isUnchanged else { return }
         WidgetCenter.shared.reloadTimelines(ofKind: UsageReport.widgetKind)
     }
 

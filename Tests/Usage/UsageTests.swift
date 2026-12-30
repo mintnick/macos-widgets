@@ -111,6 +111,40 @@ struct UsageTests {
         #expect(window.percentUsed(at: Self.now) == 0)
     }
 
+    @Test func redrawsOnlyWhenSomethingChanges() {
+        func redraws(_ windows: UsageSnapshot.Window?...) -> [Double] {
+            let report = UsageReport(snapshot: .init(fiveHour: windows[0], weekly: windows[1]), attempted: Self.now)
+            return UsageTimeline.redraws(of: [.claude: report], from: Self.now, minutes: 24 * 60)
+                .map { $0.timeIntervalSince(Self.now) / 60 }
+        }
+        func window(resetsIn minutes: Double) -> UsageSnapshot.Window {
+            .init(percentUsed: 50, resets: Self.now.addingTimeInterval(minutes * 60))
+        }
+        // Never empty, or the widget would have nothing to show.
+        #expect(redraws(nil, nil) == [0])
+        #expect(redraws(.init(percentUsed: 50, resets: nil), nil) == [0])
+        // Every minute in the last hour, and once more when it resets.
+        #expect(redraws(window(resetsIn: 3), nil) == [0, 1, 2, 3])
+        // "2 小时后" turns into "1 小时后" below 90 minutes, then counts minutes from 59.
+        #expect(redraws(window(resetsIn: 120), nil) == [0, 31] + (61...120).map(Double.init))
+        // Days are rounded, so "6 天后" changes at most once in a day.
+        #expect(redraws(nil, window(resetsIn: 6 * 24 * 60)) == [0, 721])
+    }
+
+    @Test func looksSameWhateverTheTimeOfReading() {
+        let snapshot = UsageSnapshot(fiveHour: .init(percentUsed: 1, resets: Self.now), weekly: nil)
+        let report = UsageReport(snapshot: snapshot, updated: Self.now, attempted: Self.now)
+        var other = report
+        other.updated = Self.now.addingTimeInterval(900)
+        other.attempted = Self.now.addingTimeInterval(900)
+        #expect(other.looksSame(as: report))
+        other.errorMessage = "x"
+        #expect(!other.looksSame(as: report))
+        other = report
+        other.snapshot?.fiveHour?.percentUsed = 2
+        #expect(!other.looksSame(as: report))
+    }
+
     @Test func reportSurvivesSaving() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
