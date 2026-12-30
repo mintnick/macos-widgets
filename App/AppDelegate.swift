@@ -68,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case .translate: AnyView(TranslateSettings(store: translate))
         case .worldClock: AnyView(WorldClockSettings())
         case .usMarket: AnyView(USMarketSettings())
+        case .ride: AnyView(RideSettings())
         case .usage: AnyView(UsageSettings(store: usage))
         }
     }

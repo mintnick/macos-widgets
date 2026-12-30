@@ -43,6 +43,15 @@ app 平时在后台运行，只有设置窗口打开时才显示 Dock 图标、�
 - 时段按 Nasdaq / NYSE Arca 的 23/5 交易时间，写在 `Shared/USMarket/MarketSchedule.swift`；交易所改时间时改这里。
 - 假期和提前收盘日每 12 小时从 [NYSE 日历](https://www.nyse.com/trade/hours-calendars)读取；读取失败时用上次的结果，再不行就用 `MarketCalendar` 里的规则推算。
 
+### 骑行天气（桌面小组件）
+
+<img src="docs/screenshots/ride.png" width="170" alt="骑行天气截图">
+
+小号组件，显示今明两天是否适合骑车。只看当地 7 点到 19 点，今天只算剩下的时间；预报有雨、降雨概率达到 50%、风速达到 30 km/h 或阵风达到 50 km/h，就提示「不宜骑车」，并把原因标红。标准写在 `Shared/Ride/RideAdvice.swift` 的 `RideLimits`。
+
+- 默认城市是新西兰奥克兰，右键「编辑小组件」可以输入别的城市。同名城市取搜索到的第一个，组件上会显示国家；不对时换成英文名再试。
+- 数据来自 [Open-Meteo](https://open-meteo.com/)，免费、不用密钥，大约每小时更新一次。读取失败时用上次的预报，超过 3 小时标出「数据较旧」。
+
 ### AI 用量（桌面小组件）
 
 <img src="docs/screenshots/usage.png" width="170" alt="AI 用量截图">
